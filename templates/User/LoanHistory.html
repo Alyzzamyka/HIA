@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIAns CLMS - Loan History</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <style>
+        /* REMOVE ALL WHITE SPACES - ADD THESE FIRST */
+        body {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        :root {
+            --maroon-primary: #8B0000;
+            --maroon-dark: #5a0000;
+            --maroon-light: #a52a2a;
+            --maroon-button-bg: #8B0000;
+            --maroon-button-hover: #b22222;
+            --maroon-text: #8B0000;
+            --maroon-border: #8B0000;
+            --maroon-badge: #8B0000;
+            
+            --green-primary: #22543d;
+            --green-light: #38a169;
+            --green-bg: #c6f6d5;
+            --green-text: #22543d;
+            
+            --red-primary: #c53030;
+            --red-light: #fc8181;
+            --red-bg: #fed7d7;
+            --red-text: #c53030;
+            
+            --orange-primary: #dd6b20;
+            --orange-light: #ed8936;
+            --orange-bg: #feebc8;
+            --orange-text: #dd6b20;
+            
+            --bg-primary: #fdf6e3;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #2d3748;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --border-color: #e2e8f0;
+            
+            /* Sidebar variables to match your navbar */
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 70px;
+            --navbar-height: 60px;
+        }
+
+        .dark-mode {
+            --maroon-primary: #D4AF37;
+            --maroon-dark: #c53030;
+            --maroon-light: #fc8181;
+            --maroon-button-bg: #e53e3e;
+            --maroon-button-hover: #c53030;
+            --maroon-text: #e53e3e;
+            --maroon-border: #e53e3e;
+            --maroon-badge: #e53e3e;
+            
+            --green-primary: #68d391;
+            --green-light: #9ae6b4;
+            --green-bg: #22543d;
+            --green-text: #68d391;
+            
+            --red-primary: #fc8181;
+            --red-light: #fed7d7;
+            --red-bg: #742a2a;
+            --red-text: #fc8181;
+            
+            --orange-primary: #f6ad55;
+            --orange-light: #fbd38d;
+            --orange-bg: #7b341e;
+            --orange-text: #f6ad55;
+            
+            --bg-primary: #1a202c;
+            --bg-secondary: #2d3748;
+            --bg-card: #2d3748;
+            --text-primary: #f7fafc;
+            --text-secondary: #e2e8f0;
+            --text-muted: #a0aec0;
+            --border-color: #4a5568;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            padding: 0;
+            min-height: 100vh;
+            width: 100vw;
+        }
+
+        /* Main Content Wrapper - FIXED POSITIONING */
+        .main-content-wrapper {
+            min-height: 100vh;
+            background-color: var(--bg-primary);
+            transition: all 0.3s ease;
+            margin-top: var(--navbar-height);
+            width: 100vw;
+            padding: 1.5rem;
+            box-sizing: border-box;
+        }
+
+        /* Desktop - Sidebar Expanded */
+        .main-content-wrapper.sidebar-expanded {
+            margin-left: var(--sidebar-width);
+            width: calc(100vw - var(--sidebar-width));
+        }
+
+        /* Desktop - Sidebar Collapsed */
+        .main-content-wrapper.sidebar-collapsed {
+            margin-left: var(--sidebar-collapsed-width);
+            width: calc(100vw - var(--sidebar-collapsed-width));
+        }
+
+        /* Mobile - No Sidebar */
+        .main-content-wrapper.sidebar-mobile {
+            margin-left: 0;
+            width: 100vw;
+            transform: translateX(0);
+        }
+
+        /* Mobile - Sidebar Open */
+        .main-content-wrapper.sidebar-mobile-open {
+            margin-left: 280px;
+            width: calc(100vw - 280px);
+            transform: translateX(280px);
+        }
+
+        .loan-history {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding: 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .page-header {
+            margin-bottom: 1rem;
+        }
+
+        .page-header h3 {
+            color: var(--text-primary);
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .page-header h3 i {
+            color: var(--maroon-primary);
+        }
+
+        .section {
+            background: var(--bg-card);
+            padding: 1.25rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .active-loan-section {
+            border-left: 4px solid var(--orange-primary);
+        }
+
+        /* Rest of your loan history styles remain the same */
+        .active-loan-card {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .loan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .loan-type {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .loan-type i {
+            color: var(--orange-primary);
+            font-size: 1.2rem;
+        }
+
+        .loan-amount-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .loan-amount {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--orange-primary);
+            line-height: 1.2;
+        }
+
+        .progress-section {
+            width: 100%;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--orange-primary), var(--orange-light));
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .loan-details-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            padding: 0.75rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            align-items: start;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            min-height: 60px;
+            justify-content: flex-start;
+        }
+
+        .detail-label {
+            color: var(--text-muted);
+            font-weight: 500;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.9rem;
+            line-height: 1.2;
+            word-break: break-word;
+        }
+
+        .detail-value.app-id {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+            color: var(--maroon-text);
+        }
+
+        .remaining-balance {
+            color: var(--orange-primary);
+            font-weight: 700;
+            font-size: 1.1rem;
+        }
+
+        .loan-summary {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            padding: 0.75rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem;
+            background: var(--bg-card);
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: capitalize;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            min-width: 80px;
+            justify-content: center;
+            white-space: nowrap;
+        }
+
+        .status-badge.small {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.7rem;
+            min-width: 70px;
+        }
+
+        .status-badge.active {
+            background: var(--orange-bg);
+            color: var(--orange-text);
+            border: 1px solid var(--orange-light);
+        }
+
+        .status-badge.approved {
+            background: var(--green-bg);
+            color: var(--green-text);
+            border: 1px solid var(--green-light);
+        }
+
+        .status-badge.rejected {
+            background: var(--red-bg);
+            color: var(--red-text);
+            border: 1px solid var(--red-light);
+        }
+
+        .status-badge.paid {
+            background: var(--green-bg);
+            color: var(--green-text);
+            border: 1px solid var(--green-light);
+        }
+
+        .section-title {
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0;
+            background: transparent;
+            border: none;
+        }
+
+        .section-title i {
+            color: var(--maroon-primary);
+        }
+
+        .badge {
+            background: var(--maroon-badge);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        /* Tables */
+        .applications-table,
+        .payments-table {
+            overflow-x: auto;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .applications-table table,
+        .payments-table table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            min-width: 800px;
+        }
+
+        .applications-table th,
+        .applications-table td,
+        .payments-table th,
+        .payments-table td {
+            padding: 0.75rem 0.5rem;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        .applications-table th,
+        .payments-table th {
+            background: var(--bg-secondary);
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            position: sticky;
+            left: 0;
+        }
+
+        .applications-table tr:hover,
+        .payments-table tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .app-id,
+        .payment-id {
+            font-weight: 600;
+            color: var(--maroon-text);
+            font-family: 'Courier New', monospace;
+            font-size: 0.8rem;
+        }
+
+        .app-type,
+        .payment-type {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 500;
+            min-width: 120px;
+        }
+
+        .app-type i,
+        .payment-type i {
+            color: var(--maroon-primary);
+            width: 14px;
+            font-size: 0.9rem;
+        }
+
+        .app-type-text,
+        .payment-type-text {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .app-amount,
+        .payment-amount,
+        .app-payment {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+        }
+
+        .app-period,
+        .payment-date,
+        .due-date,
+        .app-date,
+        .app-due-date {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.25rem;
+            justify-content: center;
+        }
+
+        .btn-icon {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            padding: 0.4rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.3s ease;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-icon:hover {
+            background: var(--bg-secondary);
+            border-color: var(--maroon-border);
+            color: var(--maroon-text);
+        }
+
+        .btn-primary {
+            background: var(--maroon-button-bg);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover {
+            background: var(--maroon-button-hover);
+        }
+
+        .btn-primary.compact {
+            padding: 0.6rem 1.25rem;
+            font-size: 0.85rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 2.5rem 1.5rem;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+        }
+
+        .empty-icon {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            color: var(--maroon-primary);
+            opacity: 0.7;
+        }
+
+        .empty-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .empty-subtext {
+            font-size: 0.85rem;
+            margin-bottom: 1.5rem;
+            line-height: 1.4;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 4rem 1rem 2rem 1rem;
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            width: 90%;
+            max-width: 450px;
+            max-height: calc(100vh - 6rem);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin-top: 2rem;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .modal-header h4 {
+            margin: 0;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.4rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9rem;
+        }
+
+        .modal-close:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 1.25rem;
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            padding: 1.25rem;
+            border-top: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .modal-footer.compact {
+            padding: 1rem 1.25rem;
+        }
+
+        .application-details-modal {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .detail-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .detail-row.compact {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            min-height: 32px;
+        }
+
+        .detail-row.compact:last-child {
+            border-bottom: none;
+        }
+
+        .detail-row.compact.full-width {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.25rem;
+            padding: 0.75rem 0;
+        }
+
+        .detail-label {
+            color: var(--text-muted);
+            font-weight: 500;
+            flex: 1;
+            font-size: 0.8rem;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-weight: 600;
+            flex: 1;
+            text-align: right;
+            font-size: 0.85rem;
+        }
+
+        .detail-row.compact.full-width .detail-value {
+            text-align: left;
+            width: 100%;
+        }
+
+        .remarks-text,
+        .rejection-reason {
+            font-weight: 500;
+            line-height: 1.4;
+            font-size: 0.8rem;
+        }
+
+        .rejection-reason {
+            color: var(--red-text);
+            background: var(--red-bg);
+            padding: 0.5rem;
+            border-radius: 4px;
+            border: 1px solid var(--red-light);
+        }
+
+        /* Loading States */
+        .loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, var(--bg-secondary) 25%, var(--border-color) 50%, var(--bg-secondary) 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+            border-radius: 4px;
+            color: transparent;
+        }
+
+        @keyframes loading {
+            0% {
+                background-position: 200% 0;
+            }
+            100% {
+                background-position: -200% 0;
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1024px) {
+            .loan-details-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .main-content-wrapper {
+                padding: 1rem;
+            }
+            
+            .loan-history {
+                gap: 1rem;
+                padding: 0;
+            }
+            
+            .section {
+                padding: 1rem;
+                border-radius: 8px;
+            }
+            
+            .page-header h3 {
+                font-size: 1.2rem;
+            }
+            
+            .section-title {
+                font-size: 1rem;
+            }
+            
+            .loan-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.75rem;
+            }
+            
+            .loan-type {
+                font-size: 1rem;
+            }
+            
+            .loan-amount {
+                font-size: 1.5rem;
+            }
+            
+            .loan-details-grid {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+                padding: 0.5rem;
+            }
+            
+            .detail-item {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: center;
+                padding: 0.5rem 0;
+                border-bottom: 1px solid var(--border-color);
+                min-height: auto;
+            }
+            
+            .detail-item:last-child {
+                border-bottom: none;
+            }
+            
+            .applications-table,
+            .payments-table {
+                margin: 0 -0.5rem;
+                width: calc(100% + 1rem);
+            }
+            
+            .applications-table table,
+            .payments-table table {
+                min-width: 700px;
+                font-size: 0.8rem;
+            }
+            
+            .applications-table th,
+            .applications-table td,
+            .payments-table th,
+            .payments-table td {
+                padding: 0.6rem 0.4rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content-wrapper {
+                padding: 0.75rem;
+            }
+            
+            .loan-history {
+                padding: 0;
+            }
+            
+            .section {
+                padding: 0.75rem;
+                border-radius: 6px;
+            }
+            
+            .page-header h3 {
+                font-size: 1.1rem;
+            }
+            
+            .loan-amount {
+                font-size: 1.3rem;
+            }
+            
+            .status-badge {
+                padding: 0.3rem 0.6rem;
+                font-size: 0.7rem;
+                min-width: 70px;
+            }
+            
+            .applications-table table,
+            .payments-table table {
+                min-width: 650px;
+            }
+            
+            .empty-state {
+                padding: 2rem 1rem;
+            }
+            
+            .empty-icon {
+                font-size: 2rem;
+            }
+            
+            .empty-text {
+                font-size: 1rem;
+            }
+            
+            .empty-subtext {
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Your Navbar Include -->
+    {% include "User/Navbar.html" %}
+
+    <!-- Main Content Wrapper -->
+    <div class="main-content-wrapper" id="mainContentWrapper">
+        <div class="loan-history">
+            <div class="page-header">
+                <h3><i class="fas fa-history"></i> Loan History</h3>
+            </div>
+
+            <!-- Current Active Loan -->
+            <div id="activeLoanSection" class="section active-loan-section" style="display: none;">
+                <h4 class="section-title">
+                    <i class="fas fa-exclamation-circle"></i> Current Active Loan
+                </h4>
+                <div class="active-loan-card">
+                    <div class="loan-header">
+                        <div class="loan-type">
+                            <i id="activeLoanIcon"></i>
+                            <span id="activeLoanType"></span>
+                        </div>
+                        <span class="status-badge active">
+                            <i class="fas fa-sync-alt"></i>
+                            Active
+                        </span>
+                    </div>
+                    
+                    <div class="loan-amount-section">
+                        <div class="loan-amount" id="activeLoanAmount"></div>
+                        <div class="progress-section">
+                            <div class="progress-label">
+                                <span>Payment Progress</span>
+                                <span id="activeLoanProgress">0%</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="activeLoanProgressBar" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="loan-details-grid">
+                        <div class="detail-item">
+                            <div class="detail-label">Application ID</div>
+                            <div class="detail-value app-id" id="activeLoanId"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Period</div>
+                            <div class="detail-value" id="activeLoanPeriod"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Date Applied</div>
+                            <div class="detail-value" id="activeLoanDateApplied"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Monthly Payment</div>
+                            <div class="detail-value" id="activeLoanMonthlyPayment"></div>
+                        </div>
+                        <div class="detail-item">
+                            <div class="detail-label">Next Due Date</div>
+                            <div class="detail-value" id="activeLoanNextDueDate"></div>
+                        </div>
+                        <div class="detail-item highlight">
+                            <div class="detail-label">Remaining Balance</div>
+                            <div class="detail-value remaining-balance" id="activeLoanRemainingBalance"></div>
+                        </div>
+                    </div>
+
+                    <div class="loan-summary">
+                        <div class="summary-item">
+                            <span>Total Paid:</span>
+                            <span id="activeLoanTotalPaid"></span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Remaining:</span>
+                            <span id="activeLoanRemaining"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loan Applications History -->
+            <div class="section">
+                <h4 class="section-title">
+                    <i class="fas fa-tasks"></i> Loan Applications
+                    <span class="badge" id="applicationsCount">0</span>
+                </h4>
+                <div class="applications-table">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Application ID</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th>Period</th>
+                                    <th>Date Applied</th>
+                                    <th>Monthly Payment</th>
+                                    <th>Next Due Date</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="applicationsTableBody">
+                                <!-- Applications will be dynamically populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Loan Payment History -->
+            <div class="section">
+                <h4 class="section-title">
+                    <i class="fas fa-receipt"></i> Payment History
+                    <span class="badge" id="paymentsCount">0</span>
+                </h4>
+                <div class="payments-table">
+                    <div class="table-responsive">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Payment ID</th>
+                                    <th>Loan Type</th>
+                                    <th>Amount</th>
+                                    <th>Payment Date</th>
+                                    <th>Due Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentsTableBody">
+                                <!-- Payments will be dynamically populated -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty State -->
+            <div id="emptyState" class="empty-state" style="display: none;">
+                <div class="empty-icon">
+                    <i class="fas fa-history"></i>
+                </div>
+                <div class="empty-text">No Loan History Found</div>
+                <div class="empty-subtext">You don't have any loan applications or payment history yet</div>
+                <button class="btn-primary" id="applyForLoanBtn">
+                    <i class="fas fa-plus-circle"></i> Apply for a Loan
+                </button>
+            </div>
+        </div>
+
+        <!-- Application Details Modal -->
+        <div id="applicationModal" class="modal-overlay" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4>Application Details</h4>
+                    <button class="modal-close" id="closeModalBtn">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="application-details-modal" id="applicationDetailsContent">
+                        <!-- Application details will be dynamically populated -->
+                    </div>
+                </div>
+                <div class="modal-footer compact">
+                    <button class="btn-primary compact" id="closeModalBtn2">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+ {% include "User/Chatbot.html" %}
+    <script>
+        // Data structure for loan history
+        const loanHistoryData = {
+            activeLoan: null,
+            loanApplications: [],
+            paymentHistory: []
+        };
+
+        // DOM Elements
+        const activeLoanSection = document.getElementById('activeLoanSection');
+        const applicationsTableBody = document.getElementById('applicationsTableBody');
+        const paymentsTableBody = document.getElementById('paymentsTableBody');
+        const emptyState = document.getElementById('emptyState');
+        const applicationsCount = document.getElementById('applicationsCount');
+        const paymentsCount = document.getElementById('paymentsCount');
+        const applicationModal = document.getElementById('applicationModal');
+        const applicationDetailsContent = document.getElementById('applicationDetailsContent');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const closeModalBtn2 = document.getElementById('closeModalBtn2');
+        const applyForLoanBtn = document.getElementById('applyForLoanBtn');
+        const mainContentWrapper = document.getElementById('mainContentWrapper');
+
+        // DIRECT SIDEBAR TOGGLE HANDLER
+        function setupSidebarIntegration() {
+            // Check if we're on mobile
+            const isMobile = window.innerWidth < 768;
+            
+            // Get sidebar state from localStorage or default to expanded on desktop
+            let sidebarOpen = localStorage.getItem('sidebarOpen');
+            if (sidebarOpen === null) {
+                sidebarOpen = !isMobile; // Expanded on desktop, collapsed on mobile by default
+            } else {
+                sidebarOpen = sidebarOpen === 'true';
+            }
+            
+            // Apply initial state
+            updateContentPosition(sidebarOpen, isMobile);
+            
+            // Listen for clicks on menu toggle (direct DOM manipulation)
+            document.addEventListener('click', function(event) {
+                // Check if click is on menu toggle button or its children
+                const menuToggle = document.getElementById('menuToggle');
+                if (menuToggle && (event.target === menuToggle || menuToggle.contains(event.target))) {
+                    sidebarOpen = !sidebarOpen;
+                    localStorage.setItem('sidebarOpen', sidebarOpen);
+                    updateContentPosition(sidebarOpen, window.innerWidth < 768);
+                }
+            });
+            
+            // Listen for resize events
+            window.addEventListener('resize', function() {
+                const isNowMobile = window.innerWidth < 768;
+                updateContentPosition(sidebarOpen, isNowMobile);
+            });
+            
+            // Also listen for custom events from your navbar (if it emits them)
+            window.addEventListener('sidebarToggled', function(event) {
+                if (event.detail && event.detail.sidebarOpen !== undefined) {
+                    sidebarOpen = event.detail.sidebarOpen;
+                    updateContentPosition(sidebarOpen, window.innerWidth < 768);
+                }
+            });
+        }
+
+        function updateContentPosition(sidebarOpen, isMobile) {
+            // Remove all sidebar classes first
+            mainContentWrapper.classList.remove(
+                'sidebar-expanded', 
+                'sidebar-collapsed', 
+                'sidebar-mobile', 
+                'sidebar-mobile-open'
+            );
+            
+            if (isMobile) {
+                if (sidebarOpen) {
+                    mainContentWrapper.classList.add('sidebar-mobile-open');
+                } else {
+                    mainContentWrapper.classList.add('sidebar-mobile');
+                }
+            } else {
+                if (sidebarOpen) {
+                    mainContentWrapper.classList.add('sidebar-expanded');
+                } else {
+                    mainContentWrapper.classList.add('sidebar-collapsed');
+                }
+            }
+        }
+
+        // Format currency in Philippine Peso
+        function formatCurrency(amount) {
+            return `₱${amount.toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+
+        // Format compact date
+        function formatCompactDate(dateString) {
+            if (!dateString) return '-';
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric',
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+
+        // Get loan type icon
+        function getLoanTypeIcon(loanType) {
+            const icons = {
+                'Emergency Loan': 'fas fa-first-aid',
+                'Salary Loan': 'fas fa-money-bill-wave',
+                'Petty Cash Loan': 'fas fa-wallet',
+                'Multi-Purpose Loan': 'fas fa-hand-holding-usd',
+                'Housing Loan': 'fas fa-home',
+                'Educational Loan': 'fas fa-graduation-cap'
+            };
+            return icons[loanType] || 'fas fa-hand-holding-usd';
+        }
+
+        // Get status badge class and icon
+        function getStatusBadge(status) {
+            const statusConfig = {
+                'active': { class: 'active', icon: 'fas fa-sync-alt', text: 'Active' },
+                'approved': { class: 'approved', icon: 'fas fa-check-circle', text: 'Approved' },
+                'pending': { class: 'pending', icon: 'fas fa-clock', text: 'Pending' },
+                'rejected': { class: 'rejected', icon: 'fas fa-times-circle', text: 'Rejected' },
+                'paid': { class: 'paid', icon: 'fas fa-check-circle', text: 'Paid' },
+                'completed': { class: 'paid', icon: 'fas fa-check-circle', text: 'Completed' },
+                'closed': { class: 'paid', icon: 'fas fa-check-circle', text: 'Closed' },
+                'cancelled': { class: 'rejected', icon: 'fas fa-ban', text: 'Cancelled' }
+            };
+            return statusConfig[status] || { class: 'pending', icon: 'fas fa-clock', text: status };
+        }
+
+        // Calculate payment progress percentage
+        function calculateProgress(amount, balance) {
+            if (!amount || amount === 0) return 0;
+            const paid = amount - balance;
+            return Math.round((paid / amount) * 100);
+        }
+
+        // Get next due date for a loan application
+        function getNextDueDate(loan) {
+            if (loan.status !== 'active' && loan.status !== 'approved') return '-';
+            return loan.due_date ? formatCompactDate(loan.due_date) : '-';
+        }
+
+        // Render active loan section
+        function renderActiveLoan() {
+            if (!loanHistoryData.activeLoan) {
+                activeLoanSection.style.display = 'none';
+                return;
+            }
+
+            const loan = loanHistoryData.activeLoan;
+            activeLoanSection.style.display = 'block';
+
+            const progressPercentage = calculateProgress(loan.amount, loan.balance);
+            const statusBadge = getStatusBadge(loan.status);
+
+            document.getElementById('activeLoanIcon').className = getLoanTypeIcon(loan.loan_type);
+            document.getElementById('activeLoanType').textContent = loan.loan_type;
+            document.getElementById('activeLoanAmount').textContent = formatCurrency(loan.amount);
+            document.getElementById('activeLoanProgress').textContent = `${progressPercentage}%`;
+            document.getElementById('activeLoanProgressBar').style.width = `${progressPercentage}%`;
+            document.getElementById('activeLoanId').textContent = `LOAN-${loan.id.toString().padStart(4, '0')}`;
+            document.getElementById('activeLoanPeriod').textContent = `${loan.term_months} months`;
+            document.getElementById('activeLoanDateApplied').textContent = formatCompactDate(loan.application_date);
+            document.getElementById('activeLoanMonthlyPayment').textContent = formatCurrency(loan.monthly_payment);
+            document.getElementById('activeLoanNextDueDate').textContent = getNextDueDate(loan);
+            document.getElementById('activeLoanRemainingBalance').textContent = formatCurrency(loan.balance);
+            document.getElementById('activeLoanTotalPaid').textContent = formatCurrency(loan.amount - loan.balance);
+            document.getElementById('activeLoanRemaining').textContent = formatCurrency(loan.balance);
+        }
+
+        // Render loan applications table
+        function renderLoanApplications() {
+            if (!loanHistoryData.loanApplications || loanHistoryData.loanApplications.length === 0) {
+                applicationsTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="9" class="empty-state">
+                            <i class="fas fa-tasks"></i>
+                            <p>No loan applications found</p>
+                        </td>
+                    </tr>
+                `;
+                applicationsCount.textContent = '0';
+                return;
+            }
+
+            let html = '';
+            loanHistoryData.loanApplications.forEach(loan => {
+                const statusBadge = getStatusBadge(loan.status);
+                const progressPercentage = calculateProgress(loan.amount, loan.balance);
+
+                html += `
+                    <tr>
+                        <td class="app-id">LOAN-${loan.id.toString().padStart(4, '0')}</td>
+                        <td>
+                            <div class="app-type">
+                                <i class="${getLoanTypeIcon(loan.loan_type)}"></i>
+                                <span class="app-type-text">${loan.loan_type}</span>
+                            </div>
+                        </td>
+                        <td class="app-amount">${formatCurrency(loan.amount)}</td>
+                        <td class="app-period">${loan.term_months} months</td>
+                        <td class="app-date">${formatCompactDate(loan.application_date)}</td>
+                        <td class="app-payment">${formatCurrency(loan.monthly_payment)}</td>
+                        <td class="app-due-date">${getNextDueDate(loan)}</td>
+                        <td>
+                            <span class="status-badge ${statusBadge.class}">
+                                <i class="${statusBadge.icon}"></i>
+                                ${statusBadge.text}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-icon view-details-btn" data-loan-id="${loan.id}" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            applicationsTableBody.innerHTML = html;
+            applicationsCount.textContent = loanHistoryData.loanApplications.length.toString();
+
+            // Add event listeners to view details buttons
+            document.querySelectorAll('.view-details-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const loanId = btn.getAttribute('data-loan-id');
+                    viewLoanDetails(loanId);
+                });
+            });
+        }
+
+        // Render payment history table
+        function renderPaymentHistory() {
+            if (!loanHistoryData.paymentHistory || loanHistoryData.paymentHistory.length === 0) {
+                paymentsTableBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="empty-state">
+                            <i class="fas fa-receipt"></i>
+                            <p>No payment history found</p>
+                        </td>
+                    </tr>
+                `;
+                paymentsCount.textContent = '0';
+                return;
+            }
+
+            let html = '';
+            loanHistoryData.paymentHistory.forEach(payment => {
+                const statusBadge = getStatusBadge(payment.status);
+
+                html += `
+                    <tr>
+                        <td class="payment-id">${payment.reference_number}</td>
+                        <td>
+                            <div class="payment-type">
+                                <i class="fas fa-hand-holding-usd"></i>
+                                <span class="payment-type-text">Loan Payment</span>
+                            </div>
+                        </td>
+                        <td class="payment-amount">${formatCurrency(Math.abs(payment.amount))}</td>
+                        <td class="payment-date">${formatCompactDate(payment.transaction_date)}</td>
+                        <td class="due-date">${formatCompactDate(payment.transaction_date)}</td>
+                        <td>
+                            <span class="status-badge ${statusBadge.class}">
+                                <i class="${statusBadge.icon}"></i>
+                                ${statusBadge.text}
+                            </span>
+                        </td>
+                    </tr>
+                `;
+            });
+            paymentsTableBody.innerHTML = html;
+            paymentsCount.textContent = loanHistoryData.paymentHistory.length.toString();
+        }
+
+        // View loan details
+        function viewLoanDetails(loanId) {
+            const loan = loanHistoryData.loanApplications.find(loan => loan.id == loanId);
+            if (!loan) return;
+
+            const statusBadge = getStatusBadge(loan.status);
+            const progressPercentage = calculateProgress(loan.amount, loan.balance);
+            const totalPaid = loan.amount - loan.balance;
+
+            let html = `
+                <div class="detail-group">
+                    <div class="detail-row compact">
+                        <span class="detail-label">Loan ID:</span>
+                        <span class="detail-value">LOAN-${loan.id.toString().padStart(4, '0')}</span>
+                    </div>
+                    <div class="detail-row compact">
+                        <span class="detail-label">Loan Type:</span>
+                        <span class="detail-value">${loan.loan_type}</span>
+                    </div>
+                    <div class="detail-row compact">
+                        <span class="detail-label">Loan Amount:</span>
+                        <span class="detail-value">${formatCurrency(loan.amount)}</span>
+                    </div>
+                    <div class="detail-row compact">
+                        <span class="detail-label">Remaining Balance:</span>
+                        <span class="detail-value">${formatCurrency(loan.balance)}</span>
+                    </div>
+                    <div class="detail-row compact">
+                        <span class="detail-label">Total Paid:</span>
+                        <span class="detail-value">${formatCurrency(totalPaid)}</span>
+                    </div>
+                    <div class="detail-row compact">
+                        <span class="detail-label">Payment Progress:</span>
+                        <span class="detail-value">${progressPercentage}%</span>
+                    </div>
+                    <div class="detail-row compact">
+                        <span class="detail-label">Interest Rate:</span>
+                        <span class="detail-value">${loan.interest_rate}%</span>
+                    </div>
+                    <div class="detail-row compact">
+                        <span class="detail-label">Repayment Period:</span>
+                        <span class="detail-value">${loan.term_months} months</span>
+                    </div>
+                    <div class="detail-row compact">
+                        <span class="detail-label">Monthly Payment:</span>
+                        <span class="detail-value">${formatCurrency(loan.monthly_payment)}</span>
+                    </div>
+                    <div class="detail-row compact">
+                        <span class="detail-label">Date Applied:</span>
+                        <span class="detail-value">${formatCompactDate(loan.application_date)}</span>
+                    </div>
+                    <div class="detail-row compact">
+                        <span class="detail-label">Approval Date:</span>
+                        <span class="detail-value">${loan.approval_date ? formatCompactDate(loan.approval_date) : '-'}</span>
+                    </div>
+                    <div class="detail-row compact">
+                        <span class="detail-label">Next Due Date:</span>
+                        <span class="detail-value">${getNextDueDate(loan)}</span>
+                    </div>
+                    <div class="detail-row compact">
+                        <span class="detail-label">Status:</span>
+                        <span class="detail-value">
+                            <span class="status-badge small ${statusBadge.class}">
+                                <i class="${statusBadge.icon}"></i>
+                                ${statusBadge.text}
+                            </span>
+                        </span>
+                    </div>
+            `;
+
+            html += `</div>`;
+            applicationDetailsContent.innerHTML = html;
+            applicationModal.style.display = 'flex';
+        }
+
+        // Close modal
+        function closeModal() {
+            applicationModal.style.display = 'none';
+        }
+
+        // Update empty state visibility
+        function updateEmptyState() {
+            const hasData = loanHistoryData.loanApplications.length > 0 || 
+                           loanHistoryData.paymentHistory.length > 0 ||
+                           loanHistoryData.activeLoan !== null;
+            
+            emptyState.style.display = hasData ? 'none' : 'block';
+        }
+
+        // Update all UI elements
+        function updateUI() {
+            renderActiveLoan();
+            renderLoanApplications();
+            renderPaymentHistory();
+            updateEmptyState();
+        }
+
+        // Show error state when data cannot be loaded
+        function showErrorState() {
+            activeLoanSection.style.display = 'none';
+            
+            applicationsTableBody.innerHTML = `
+                <tr>
+                    <td colspan="9" class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Unable to load loan applications</p>
+                    </td>
+                </tr>
+            `;
+            
+            paymentsTableBody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <p>Unable to load payment history</p>
+                    </td>
+                </tr>
+            `;
+            
+            emptyState.style.display = 'none';
+        }
+
+        // API Integration Functions
+        async function fetchLoanHistoryData() {
+            try {
+                // Mock data for demonstration
+                const mockActiveLoan = {
+                    id: 1001,
+                    loan_type: "Emergency Loan",
+                    amount: 50000,
+                    balance: 25000,
+                    interest_rate: 5,
+                    term_months: 12,
+                    monthly_payment: 4375,
+                    status: "active",
+                    application_date: "2023-06-15",
+                    approval_date: "2023-06-20",
+                    due_date: "2023-11-15"
+                };
+
+                const mockLoanApplications = [
+                    {
+                        id: 1001,
+                        loan_type: "Emergency Loan",
+                        amount: 50000,
+                        balance: 25000,
+                        interest_rate: 5,
+                        term_months: 12,
+                        monthly_payment: 4375,
+                        status: "active",
+                        application_date: "2023-06-15",
+                        approval_date: "2023-06-20",
+                        due_date: "2023-11-15"
+                    },
+                    {
+                        id: 1002,
+                        loan_type: "Salary Loan",
+                        amount: 25000,
+                        balance: 0,
+                        interest_rate: 3,
+                        term_months: 6,
+                        monthly_payment: 4250,
+                        status: "completed",
+                        application_date: "2023-01-10",
+                        approval_date: "2023-01-15",
+                        due_date: "2023-07-10"
+                    },
+                    {
+                        id: 1003,
+                        loan_type: "Multi-Purpose Loan",
+                        amount: 100000,
+                        balance: 100000,
+                        interest_rate: 7,
+                        term_months: 24,
+                        monthly_payment: 4480,
+                        status: "pending",
+                        application_date: "2023-10-05",
+                        approval_date: null,
+                        due_date: null
+                    }
+                ];
+
+                const mockPaymentHistory = [
+                    {
+                        id: 2001,
+                        reference_number: "PAY-2023-001",
+                        amount: 4375,
+                        transaction_date: "2023-07-15",
+                        status: "paid"
+                    },
+                    {
+                        id: 2002,
+                        reference_number: "PAY-2023-002",
+                        amount: 4375,
+                        transaction_date: "2023-08-15",
+                        status: "paid"
+                    },
+                    {
+                        id: 2003,
+                        reference_number: "PAY-2023-003",
+                        amount: 4375,
+                        transaction_date: "2023-09-15",
+                        status: "paid"
+                    },
+                    {
+                        id: 2004,
+                        reference_number: "PAY-2023-004",
+                        amount: 4375,
+                        transaction_date: "2023-10-15",
+                        status: "paid"
+                    }
+                ];
+
+                return {
+                    activeLoan: mockActiveLoan,
+                    loanApplications: mockLoanApplications,
+                    paymentHistory: mockPaymentHistory
+                };
+                
+            } catch (error) {
+                console.error('Error fetching loan history data:', error);
+                return null;
+            }
+        }
+
+        // Initialize the page
+        async function init() {
+            // Set initial loading state
+            document.querySelectorAll('.loan-amount, .app-amount, .payment-amount').forEach(el => {
+                el.classList.add('skeleton');
+            });
+
+            // Setup sidebar integration FIRST
+            setupSidebarIntegration();
+
+            // Fetch data from API
+            const data = await fetchLoanHistoryData();
+            
+            // Remove loading skeletons
+            document.querySelectorAll('.skeleton').forEach(el => {
+                el.classList.remove('skeleton');
+            });
+            
+            if (data) {
+                loanHistoryData.activeLoan = data.activeLoan;
+                loanHistoryData.loanApplications = data.loanApplications || [];
+                loanHistoryData.paymentHistory = data.paymentHistory || [];
+                
+                // Update UI with fetched data
+                updateUI();
+            } else {
+                showErrorState();
+            }
+
+            // Add event listeners
+            closeModalBtn.addEventListener('click', closeModal);
+            closeModalBtn2.addEventListener('click', closeModal);
+            applyForLoanBtn.addEventListener('click', () => {
+                // Redirect to apply for loan page
+                window.location.href = '/apply-for-loan';
+            });
+
+            // Close modal when clicking outside
+            applicationModal.addEventListener('click', (e) => {
+                if (e.target === applicationModal) {
+                    closeModal();
+                }
+            });
+        }
+
+        // Start the application when the DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Overview</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap');
+
+        .logo-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #B8860B;
+            font-style: italic;
+            letter-spacing: 0.5px;
+        }
+
+        .admin-container {
+            --bg-primary: #fdf6e3;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #2d3748;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --border-color: #e2e8f0;
+            --sidebar-bg: linear-gradient(135deg, #5a0000 0%, #8B0000 100%);
+            --header-bg: #ffffff;
+            --accent-gold: #D4AF37;
+            --navbar-height: 60px;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 70px;
+            
+            /* MAROON COLORS */
+            --maroon-primary: #8B0000;
+            --maroon-dark: #5a0000;
+            --maroon-light: #a52a2a;
+            --maroon-badge: #ff4444;
+            --maroon-unread-bg: rgba(139, 0, 0, 0.05);
+            --maroon-button-bg: #8B0000;
+            --maroon-button-hover: #b22222;
+            --maroon-text: #8B0000;
+            --maroon-icon: #8B0000;
+        }
+
+        .admin-container.dark-mode {
+            --bg-primary: #1a202c;
+            --bg-secondary: #2d3748;
+            --bg-card: #2d3748;
+            --text-primary: #f7fafc;
+            --text-secondary: #e2e8f0;
+            --text-muted: #a0aec0;
+            --border-color: #4a5568;
+            --sidebar-bg: linear-gradient(135deg, #1e324b 0%, #283647 100%);
+            --header-bg: #2d3748;
+            
+            /* MAROON COLORS - DARK MODE */
+            --maroon-primary: #e53e3e;
+            --maroon-dark: #742a2a;
+            --maroon-light: #fc8181;
+            --maroon-badge: #e53e3e;
+            --maroon-unread-bg: rgba(229, 62, 62, 0.1);
+            --maroon-button-bg: #e53e3e;
+            --maroon-button-hover: #c53030;
+            --maroon-text: #e53e3e;
+            --maroon-icon: #e53e3e;
+        }
+
+        .admin-container {
+            min-height: 100vh;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            padding: 1.5rem;
+        }
+
+        /* Content Area */
+        .content-area {
+            width: 100%;
+            max-width: none;
+            margin: 0;
+            box-sizing: border-box;
+        }
+
+        /* PAGE HEADER WITH ICON */
+        .page-header {
+            margin-bottom: 2rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #B8860B;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-header h2 {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .page-header h2 i {
+            color: var(--accent-gold);
+            font-size: 1.3rem;
+        }
+
+        /* Dashboard Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid var(--maroon-primary);
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .stat-card-title {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .stat-card-icon {
+            font-size: 1.5rem;
+            color: var(--maroon-primary);
+        }
+
+        .stat-card-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-card-change {
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .stat-card-change.positive {
+            color: #10b981;
+        }
+
+        .stat-card-change.negative {
+            color: #ef4444;
+        }
+
+        /* Charts Section */
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            border-radius: 8px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .chart-header {
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chart-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 250px;
+            width: 100%;
+        }
+
+        /* Recent Activity */
+        .activity-list {
+            background: var(--bg-card);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        .activity-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .activity-header h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+        }
+
+        .activity-item {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .activity-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        .activity-item:last-child {
+            border-bottom: none;
+        }
+
+        .activity-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--maroon-unread-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--maroon-primary);
+            font-size: 1rem;
+            flex-shrink: 0;
+        }
+
+        .activity-content {
+            flex: 1;
+        }
+
+        .activity-title {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .activity-time {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Table Styles */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--bg-card);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        .data-table th {
+            background: var(--bg-secondary);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-primary);
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-secondary);
+        }
+
+        .data-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .data-table tr {
+            transition: background 0.3s ease;
+        }
+
+        .data-table tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+        }
+
+        .status-inactive {
+            background: rgba(107, 114, 128, 0.1);
+            color: #6b7280;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .action-btn:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .action-btn.edit:hover {
+            color: var(--maroon-primary);
+        }
+
+        .action-btn.delete:hover {
+            color: #ef4444;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--maroon-button-bg);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--maroon-button-hover);
+        }
+
+        .btn-secondary {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-primary);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            font-size: 1.25rem;
+            color: var(--text-primary);
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.25rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .modal-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 0.75rem;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--maroon-primary);
+        }
+
+        /* RESPONSIVE DESIGN */
+        /* Tablet Styles (768px - 1023px) */
+        @media (max-width: 1023px) {
+            .content-area {
+                padding: 1.25rem;
+            }
+            
+            .page-header {
+                margin-bottom: 1.5rem;
+            }
+            
+            .page-header h2 {
+                font-size: 1.3rem;
+            }
+            
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Mobile Styles (767px and below) */
+        @media (max-width: 767px) {
+            .admin-container {
+                padding: 1rem;
+            }
+            
+            .content-area {
+                padding: 1rem;
+            }
+            
+            .page-header {
+                margin-bottom: 1.25rem;
+                padding-bottom: 0.75rem;
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+            
+            .page-header h2 {
+                font-size: 1.2rem;
+                gap: 0.5rem;
+            }
+            
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+            
+            .chart-card {
+                padding: 1rem;
+            }
+        }
+
+        /* Small Mobile Styles (480px and below) */
+        @media (max-width: 480px) {
+            .admin-container {
+                padding: 0.75rem;
+            }
+            
+            .content-area {
+                padding: 0.75rem;
+            }
+            
+            .page-header h2 {
+                font-size: 1.1rem;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Large Desktop Styles (1200px and above) */
+        @media (min-width: 1200px) {
+            .content-area {
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+        }
+    </style>
+</head>
+<body>
+      <!-- NAVBAR INCLUDE -->
+    {% include "Admin/AdminNavbar.html" %}
+    <div class="admin-container">
+        <!-- Content Area -->
+        <div class="content-area">
+            <!-- Page Header -->
+            <div class="page-header">
+                <h2><i class="fas fa-chart-bar"></i> Dashboard Overview</h2>
+                <div>
+                    <button class="btn btn-secondary" id="refreshBtn">
+                        <i class="fas fa-sync-alt"></i> Refresh Data
+                    </button>
+                    <button class="btn btn-primary" id="addMemberBtn">
+                        <i class="fas fa-user-plus"></i> Add Member
+                    </button>
+                </div>
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card" id="membersCard">
+                    <div class="stat-card-header">
+                        <div class="stat-card-title">TOTAL MEMBERS</div>
+                        <div class="stat-card-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value" id="totalMembers">-</div>
+                    <div class="stat-card-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span id="membersGrowth">-</span>
+                    </div>
+                </div>
+                <div class="stat-card" id="loansCard">
+                    <div class="stat-card-header">
+                        <div class="stat-card-title">ACTIVE LOANS</div>
+                        <div class="stat-card-icon">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value" id="activeLoans">-</div>
+                    <div class="stat-card-change">
+                        <span id="loansGrowth">-</span>
+                    </div>
+                </div>
+                <div class="stat-card" id="savingsCard">
+                    <div class="stat-card-header">
+                        <div class="stat-card-title">TOTAL SAVINGS</div>
+                        <div class="stat-card-icon">
+                            <i class="fas fa-piggy-bank"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value" id="totalSavings">-</div>
+                    <div class="stat-card-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span id="savingsGrowth">-</span>
+                    </div>
+                </div>
+                <div class="stat-card" id="applicationsCard">
+                    <div class="stat-card-header">
+                        <div class="stat-card-title">PENDING APPLICATIONS</div>
+                        <div class="stat-card-icon">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card-value" id="pendingApplications">-</div>
+                    <div class="stat-card-change negative">
+                        <span>Needs immediate action</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-section">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>LOAN TRENDS</h3>
+                        <button class="btn btn-secondary" id="exportLoanTrends">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="loanTrendsChart"></canvas>
+                    </div>
+                </div>
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>FUND DISTRIBUTION</h3>
+                        <button class="btn btn-secondary" id="exportFundDistribution">
+                            <i class="fas fa-download"></i> Export
+                        </button>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="fundDistributionChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Loan Applications -->
+            <div class="activity-list">
+                <div class="activity-header">
+                    <h3>Recent Loan Applications</h3>
+                    <button class="btn btn-primary" id="newLoanBtn">
+                        <i class="fas fa-plus"></i> New Loan
+                    </button>
+                </div>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Loan ID</th>
+                            <th>Applicant</th>
+                            <th>Amount</th>
+                            <th>Date Applied</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="recentLoansTable">
+                        <!-- Data will be populated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <!-- Member Details Modal -->
+    <div class="modal" id="memberModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Member Details</h3>
+                <button class="modal-close" id="closeMemberModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="memberName">Full Name</label>
+                    <input type="text" id="memberName" class="form-control" value="Juan Dela Cruz">
+                </div>
+                <div class="form-group">
+                    <label for="memberEmail">Email</label>
+                    <input type="email" id="memberEmail" class="form-control" value="juan.delacruz@email.com">
+                </div>
+                <div class="form-group">
+                    <label for="memberPhone">Phone</label>
+                    <input type="text" id="memberPhone" class="form-control" value="0917-123-4567">
+                </div>
+                <div class="form-group">
+                    <label for="memberStatus">Status</label>
+                    <select id="memberStatus" class="form-control">
+                        <option value="active">Active</option>
+                        <option value="pending">Pending</option>
+                        <option value="inactive">Inactive</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelMember">Cancel</button>
+                <button class="btn btn-primary" id="saveMember">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loan Details Modal -->
+    <div class="modal" id="loanModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Loan Application Details</h3>
+                <button class="modal-close" id="closeLoanModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="loanId">Loan ID</label>
+                    <input type="text" id="loanId" class="form-control" value="L-2023-0456" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="loanApplicant">Applicant</label>
+                    <input type="text" id="loanApplicant" class="form-control" value="Juan Dela Cruz">
+                </div>
+                <div class="form-group">
+                    <label for="loanAmount">Amount</label>
+                    <input type="text" id="loanAmount" class="form-control" value="₱50,000">
+                </div>
+                <div class="form-group">
+                    <label for="loanDate">Date Applied</label>
+                    <input type="text" id="loanDate" class="form-control" value="Oct 15, 2023">
+                </div>
+                <div class="form-group">
+                    <label for="loanStatus">Status</label>
+                    <select id="loanStatus" class="form-control">
+                        <option value="pending">Pending</option>
+                        <option value="approved">Approved</option>
+                        <option value="rejected">Rejected</option>
+                        <option value="disbursed">Disbursed</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="loanNotes">Notes</label>
+                    <textarea id="loanNotes" class="form-control" rows="3">Application under review</textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelLoan">Cancel</button>
+                <button class="btn btn-primary" id="saveLoan">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Member Modal -->
+    <div class="modal" id="addMemberModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Member</h3>
+                <button class="modal-close" id="closeAddMemberModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="newMemberName">Full Name</label>
+                    <input type="text" id="newMemberName" class="form-control" placeholder="Enter full name">
+                </div>
+                <div class="form-group">
+                    <label for="newMemberEmail">Email</label>
+                    <input type="email" id="newMemberEmail" class="form-control" placeholder="Enter email address">
+                </div>
+                <div class="form-group">
+                    <label for="newMemberPhone">Phone</label>
+                    <input type="text" id="newMemberPhone" class="form-control" placeholder="Enter phone number">
+                </div>
+                <div class="form-group">
+                    <label for="newMemberAddress">Address</label>
+                    <textarea id="newMemberAddress" class="form-control" rows="3" placeholder="Enter address"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelAddMember">Cancel</button>
+                <button class="btn btn-primary" id="saveNewMember">Add Member</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Loan Modal -->
+    <div class="modal" id="newLoanModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>New Loan Application</h3>
+                <button class="modal-close" id="closeNewLoanModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="newLoanApplicant">Applicant</label>
+                    <select id="newLoanApplicant" class="form-control">
+                        <option value="">Select Member</option>
+                        <option value="Juan Dela Cruz">Juan Dela Cruz</option>
+                        <option value="Maria Santos">Maria Santos</option>
+                        <option value="Robert Lim">Robert Lim</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="newLoanAmount">Loan Amount</label>
+                    <input type="number" id="newLoanAmount" class="form-control" placeholder="Enter loan amount">
+                </div>
+                <div class="form-group">
+                    <label for="newLoanType">Loan Type</label>
+                    <select id="newLoanType" class="form-control">
+                        <option value="emergency">Emergency Loan</option>
+                        <option value="regular">Regular Loan</option>
+                        <option value="calamity">Calamity Loan</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="newLoanTerm">Loan Term (months)</label>
+                    <input type="number" id="newLoanTerm" class="form-control" placeholder="Enter loan term">
+                </div>
+                <div class="form-group">
+                    <label for="newLoanPurpose">Purpose</label>
+                    <textarea id="newLoanPurpose" class="form-control" rows="3" placeholder="Enter loan purpose"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" id="cancelNewLoan">Cancel</button>
+                <button class="btn btn-primary" id="submitNewLoan">Submit Application</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            let loanTrendsChart, fundDistributionChart;
+
+            // Initialize Charts
+            function initializeCharts(loanTrendsData, fundDistributionData) {
+                const loanTrendsCtx = document.getElementById('loanTrendsChart').getContext('2d');
+                loanTrendsChart = new Chart(loanTrendsCtx, {
+                    type: 'line',
+                    data: {
+                        labels: loanTrendsData.labels,
+                        datasets: loanTrendsData.datasets
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Number of Loans'
+                                }
+                            }
+                        }
+                    }
+                });
+
+                const fundDistributionCtx = document.getElementById('fundDistributionChart').getContext('2d');
+                fundDistributionChart = new Chart(fundDistributionCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: fundDistributionData.labels,
+                        datasets: [{
+                            data: fundDistributionData.data,
+                            backgroundColor: fundDistributionData.colors,
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Load Dashboard Data
+            function loadDashboardData() {
+                fetch('/api/admin-dashboard-data')
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            updateStats(data);
+                            updateCharts(data);
+                            updateRecentLoans(data);
+                        } else {
+                            console.error('Error loading dashboard data:', data.error);
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching dashboard data:', error);
+                    });
+            }
+
+            // Update Stats
+            function updateStats(data) {
+                document.getElementById('totalMembers').textContent = data.stats.total_users;
+                document.getElementById('activeLoans').textContent = data.stats.active_loans;
+                document.getElementById('totalSavings').textContent = '₱' + (data.stats.total_savings / 1000000).toFixed(2) + 'M';
+                document.getElementById('pendingApplications').textContent = data.stats.pending_loans;
+                
+                document.getElementById('membersGrowth').textContent = data.growth.users + '% from last month';
+                document.getElementById('loansGrowth').textContent = data.growth.loans + '% from last month';
+                document.getElementById('savingsGrowth').textContent = '+₱' + (data.stats.total_savings * data.growth.savings / 100 / 1000).toFixed(0) + 'K this month';
+            }
+
+            // Update Charts
+            function updateCharts(data) {
+                // Prepare loan trends data
+                const loanTrendsData = {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [
+                        {
+                            label: 'Emergency Loans',
+                            data: [12, 19, 15, 22, 18, 25, 30, 28, 32, 35, 40, 38],
+                            borderColor: '#8B0000',
+                            backgroundColor: 'rgba(139, 0, 0, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Regular Loans',
+                            data: [25, 30, 28, 35, 40, 45, 50, 48, 52, 55, 60, 65],
+                            borderColor: '#D4AF37',
+                            backgroundColor: 'rgba(212, 175, 55, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'Calamity Loans',
+                            data: [5, 8, 6, 10, 12, 15, 18, 20, 22, 25, 28, 30],
+                            borderColor: '#5a0000',
+                            backgroundColor: 'rgba(90, 0, 0, 0.1)',
+                            tension: 0.4,
+                            fill: true
+                        }
+                    ]
+                };
+
+                // Prepare fund distribution data
+                const fundDistributionData = {
+                    labels: ['Emergency Loans', 'Regular Loans', 'Calamity Loans', 'Loan in Kind'],
+                    data: [25, 40, 20, 15],
+                    colors: ['#8B0000', '#D4AF37', '#5a0000', '#a52a2a']
+                };
+
+                // Initialize charts
+                initializeCharts(loanTrendsData, fundDistributionData);
+            }
+
+            // Update Recent Loans Table
+            function updateRecentLoans(data) {
+                const tableBody = document.getElementById('recentLoansTable');
+                tableBody.innerHTML = '';
+
+                if (data.recent_applications && data.recent_applications.length > 0) {
+                    data.recent_applications.forEach(loan => {
+                        const row = document.createElement('tr');
+                        row.setAttribute('data-id', `L-${loan.id}`);
+                        
+                        const statusClass = getStatusClass(loan.status);
+                        const statusText = getStatusText(loan.status);
+                        
+                        row.innerHTML = `
+                            <td>L-${loan.id}</td>
+                            <td>${loan.applicant}</td>
+                            <td>₱${loan.amount.toLocaleString()}</td>
+                            <td>${loan.application_date}</td>
+                            <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                            <td>
+                                <div class="action-buttons">
+                                    <button class="action-btn edit" title="Review" data-id="L-${loan.id}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    ${loan.status === 'pending' ? `
+                                    <button class="action-btn" title="Approve" data-id="L-${loan.id}">
+                                        <i class="fas fa-check"></i>
+                                    </button>
+                                    <button class="action-btn delete" title="Reject" data-id="L-${loan.id}">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                    ` : ''}
+                                </div>
+                            </td>
+                        `;
+                        
+                        tableBody.appendChild(row);
+                    });
+                } else {
+                    tableBody.innerHTML = `
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted);">
+                                No recent loan applications found.
+                            </td>
+                        </tr>
+                    `;
+                }
+
+                // Re-attach event listeners to action buttons
+                attachTableActionListeners();
+            }
+
+            // Helper function to get status class
+            function getStatusClass(status) {
+                switch(status) {
+                    case 'approved':
+                    case 'active':
+                    case 'disbursed':
+                        return 'status-active';
+                    case 'pending':
+                        return 'status-pending';
+                    case 'rejected':
+                    case 'inactive':
+                        return 'status-inactive';
+                    default:
+                        return 'status-pending';
+                }
+            }
+
+            // Helper function to get status text
+            function getStatusText(status) {
+                return status.charAt(0).toUpperCase() + status.slice(1);
+            }
+
+            // Attach event listeners to table action buttons
+            function attachTableActionListeners() {
+                const tableActionButtons = document.querySelectorAll('#recentLoansTable .action-btn');
+                
+                tableActionButtons.forEach(button => {
+                    button.addEventListener('click', function(e) {
+                        e.stopPropagation();
+                        const loanId = this.getAttribute('data-id');
+                        const action = this.title;
+                        
+                        if (action === 'Review' || action === 'View Details') {
+                            // For demo purposes, we'll use sample data
+                            // In a real app, you'd fetch the specific loan data
+                            document.getElementById('loanId').value = loanId;
+                            document.getElementById('loanApplicant').value = 'Sample Applicant';
+                            document.getElementById('loanAmount').value = '₱50,000';
+                            document.getElementById('loanDate').value = new Date().toLocaleDateString();
+                            document.getElementById('loanStatus').value = 'pending';
+                            
+                            showModal(loanModal);
+                        } else if (action === 'Approve') {
+                            if (confirm(`Are you sure you want to approve loan ${loanId}?`)) {
+                                // Update status in the table
+                                const statusBadge = document.querySelector(`tr[data-id="${loanId}"] .status-badge`);
+                                statusBadge.textContent = 'Approved';
+                                statusBadge.className = 'status-badge status-active';
+                                alert(`Loan ${loanId} has been approved.`);
+                            }
+                        } else if (action === 'Reject') {
+                            if (confirm(`Are you sure you want to reject loan ${loanId}?`)) {
+                                // Update status in the table
+                                const statusBadge = document.querySelector(`tr[data-id="${loanId}"] .status-badge`);
+                                statusBadge.textContent = 'Rejected';
+                                statusBadge.className = 'status-badge status-inactive';
+                                alert(`Loan ${loanId} has been rejected.`);
+                            }
+                        }
+                    });
+                });
+            }
+
+            // Modal Elements
+            const memberModal = document.getElementById('memberModal');
+            const loanModal = document.getElementById('loanModal');
+            const addMemberModal = document.getElementById('addMemberModal');
+            const newLoanModal = document.getElementById('newLoanModal');
+
+            // Button Elements
+            const refreshBtn = document.getElementById('refreshBtn');
+            const addMemberBtn = document.getElementById('addMemberBtn');
+            const newLoanBtn = document.getElementById('newLoanBtn');
+            const exportLoanTrends = document.getElementById('exportLoanTrends');
+            const exportFundDistribution = document.getElementById('exportFundDistribution');
+
+            // Close Modal Buttons
+            const closeMemberModal = document.getElementById('closeMemberModal');
+            const closeLoanModal = document.getElementById('closeLoanModal');
+            const closeAddMemberModal = document.getElementById('closeAddMemberModal');
+            const closeNewLoanModal = document.getElementById('closeNewLoanModal');
+
+            // Cancel Buttons
+            const cancelMember = document.getElementById('cancelMember');
+            const cancelLoan = document.getElementById('cancelLoan');
+            const cancelAddMember = document.getElementById('cancelAddMember');
+            const cancelNewLoan = document.getElementById('cancelNewLoan');
+
+            // Save Buttons
+            const saveMember = document.getElementById('saveMember');
+            const saveLoan = document.getElementById('saveLoan');
+            const saveNewMember = document.getElementById('saveNewMember');
+            const submitNewLoan = document.getElementById('submitNewLoan');
+
+            // Stat Cards
+            const membersCard = document.getElementById('membersCard');
+            const loansCard = document.getElementById('loansCard');
+            const savingsCard = document.getElementById('savingsCard');
+            const applicationsCard = document.getElementById('applicationsCard');
+
+            // Function to show modal
+            function showModal(modal) {
+                modal.classList.add('active');
+            }
+
+            // Function to hide modal
+            function hideModal(modal) {
+                modal.classList.remove('active');
+            }
+
+            // Refresh Button
+            refreshBtn.addEventListener('click', function() {
+                // Show loading state
+                refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+                refreshBtn.disabled = true;
+                
+                // Reload dashboard data
+                loadDashboardData();
+                
+                // Reset button after a short delay
+                setTimeout(function() {
+                    refreshBtn.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh Data';
+                    refreshBtn.disabled = false;
+                    
+                    // Show success message
+                    alert('Data refreshed successfully!');
+                }, 1000);
+            });
+
+            // Add Member Button
+            addMemberBtn.addEventListener('click', function() {
+                showModal(addMemberModal);
+            });
+
+            // New Loan Button
+            newLoanBtn.addEventListener('click', function() {
+                showModal(newLoanModal);
+            });
+
+            // Export Buttons
+            exportLoanTrends.addEventListener('click', function() {
+                alert('Exporting loan trends data...');
+            });
+
+            exportFundDistribution.addEventListener('click', function() {
+                alert('Exporting fund distribution data...');
+            });
+
+            // Stat Card Clicks
+            membersCard.addEventListener('click', function() {
+                alert('Navigating to members management...');
+            });
+
+            loansCard.addEventListener('click', function() {
+                alert('Navigating to loan management...');
+            });
+
+            savingsCard.addEventListener('click', function() {
+                alert('Navigating to savings management...');
+            });
+
+            applicationsCard.addEventListener('click', function() {
+                alert('Navigating to pending applications...');
+            });
+
+            // Close Modal Events
+            closeMemberModal.addEventListener('click', function() {
+                hideModal(memberModal);
+            });
+
+            closeLoanModal.addEventListener('click', function() {
+                hideModal(loanModal);
+            });
+
+            closeAddMemberModal.addEventListener('click', function() {
+                hideModal(addMemberModal);
+            });
+
+            closeNewLoanModal.addEventListener('click', function() {
+                hideModal(newLoanModal);
+            });
+
+            // Cancel Button Events
+            cancelMember.addEventListener('click', function() {
+                hideModal(memberModal);
+            });
+
+            cancelLoan.addEventListener('click', function() {
+                hideModal(loanModal);
+            });
+
+            cancelAddMember.addEventListener('click', function() {
+                hideModal(addMemberModal);
+            });
+
+            cancelNewLoan.addEventListener('click', function() {
+                hideModal(newLoanModal);
+            });
+
+            // Save Button Events
+            saveMember.addEventListener('click', function() {
+                alert('Member details saved successfully!');
+                hideModal(memberModal);
+            });
+
+            saveLoan.addEventListener('click', function() {
+                const loanId = document.getElementById('loanId').value;
+                const newStatus = document.getElementById('loanStatus').value;
+                
+                // Update status in the table
+                const statusBadge = document.querySelector(`tr[data-id="${loanId}"] .status-badge`);
+                if (newStatus === 'approved') {
+                    statusBadge.textContent = 'Approved';
+                    statusBadge.className = 'status-badge status-active';
+                } else if (newStatus === 'rejected') {
+                    statusBadge.textContent = 'Rejected';
+                    statusBadge.className = 'status-badge status-inactive';
+                } else if (newStatus === 'disbursed') {
+                    statusBadge.textContent = 'Disbursed';
+                    statusBadge.className = 'status-badge status-active';
+                }
+                
+                alert('Loan details saved successfully!');
+                hideModal(loanModal);
+            });
+
+            saveNewMember.addEventListener('click', function() {
+                const name = document.getElementById('newMemberName').value;
+                if (name) {
+                    alert(`New member "${name}" added successfully!`);
+                    hideModal(addMemberModal);
+                    
+                    // Reset form
+                    document.getElementById('newMemberName').value = '';
+                    document.getElementById('newMemberEmail').value = '';
+                    document.getElementById('newMemberPhone').value = '';
+                    document.getElementById('newMemberAddress').value = '';
+                } else {
+                    alert('Please enter at least a name for the new member.');
+                }
+            });
+
+            submitNewLoan.addEventListener('click', function() {
+                const applicant = document.getElementById('newLoanApplicant').value;
+                const amount = document.getElementById('newLoanAmount').value;
+                
+                if (applicant && amount) {
+                    alert(`New loan application for ${applicant} submitted successfully!`);
+                    hideModal(newLoanModal);
+                    
+                    // Reset form
+                    document.getElementById('newLoanApplicant').value = '';
+                    document.getElementById('newLoanAmount').value = '';
+                    document.getElementById('newLoanType').value = 'emergency';
+                    document.getElementById('newLoanTerm').value = '';
+                    document.getElementById('newLoanPurpose').value = '';
+                } else {
+                    alert('Please fill in all required fields.');
+                }
+            });
+
+            // Close modal when clicking outside
+            window.addEventListener('click', function(e) {
+                if (e.target === memberModal) {
+                    hideModal(memberModal);
+                }
+                if (e.target === loanModal) {
+                    hideModal(loanModal);
+                }
+                if (e.target === addMemberModal) {
+                    hideModal(addMemberModal);
+                }
+                if (e.target === newLoanModal) {
+                    hideModal(newLoanModal);
+                }
+            });
+
+            // Initial load of dashboard data
+            loadDashboardData();
+        });
+    </script>
+</body>
+</html>

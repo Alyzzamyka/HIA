@@ -1,0 +1,1640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Loans - HIAns CLMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <style>
+        /* CSS VARIABLES - CENTRALIZED DARK MAROON CONTROL */
+        .loans-container {
+            --bg-primary: #fdf6e3; /* Light beige */
+            --bg-secondary: #ffffff; /* White */
+            --bg-card: #ffffff; /* White */
+            --text-primary: #2d3748; /* Dark gray/navy */
+            --text-secondary: #4a5568; /* Medium gray */
+            --text-muted: #718096; /* Light gray */
+            --border-color: #e2e8f0; /* Light border */
+            --accent-gold: #D4AF37; /* Gold accent */
+            
+            /* DARK MAROON COLORS - LIGHT MODE (DEFAULT) */
+            --maroon-primary: #8B0000;
+            --maroon-dark: #5a0000;
+            --maroon-light: #a52a2a;
+            --maroon-badge: #ff4444;
+            --maroon-unread-bg: rgba(139, 0, 0, 0.05);
+            --maroon-button-bg: #8B0000;
+            --maroon-button-hover: #b22222;
+            --maroon-text: #8B0000;
+            --maroon-icon: #8B0000;
+            
+            /* GREEN COLORS - LIGHT MODE */
+            --green-primary: #22543d;
+            --green-light: #38a169;
+            --green-bg: #c6f6d5;
+            --green-text: #22543d;
+        }
+
+        .loans-container.dark-mode {
+            --bg-primary: #1a202c; /* Navy blue */
+            --bg-secondary: #2d3748; /* Dark blue-gray */
+            --bg-card: #2d3748; /* Dark blue-gray */
+            --text-primary: #f7fafc; /* White */
+            --text-secondary: #e2e8f0; /* Light gray */
+            --text-muted: #a0aec0; /* Medium gray */
+            --border-color: #4a5568; /* Dark border */
+            
+            /* DARK MAROON COLORS - DARK MODE (CONTROL THESE) */
+            --maroon-primary: #e53e3e;      /* Main maroon color */
+            --maroon-dark: #742a2a;         /* Dark maroon */
+            --maroon-light: #fc8181;        /* Light maroon */
+            --maroon-badge: #e53e3e;        /* Badge backgrounds */
+            --maroon-unread-bg: rgba(229, 62, 62, 0.1); /* Unread background */
+            --maroon-button-bg: #e53e3e;    /* Button backgrounds */
+            --maroon-button-hover: #c53030; /* Button hover states */
+            --maroon-text: #e53e3e;         /* Text labels */
+            --maroon-icon: #e53e3e;         /* Icons */
+            
+            /* GREEN COLORS - DARK MODE (FIXED FOR READABILITY) */
+            --green-primary: #68d391;
+            --green-light: #9ae6b4;
+            --green-bg: #22543d;
+            --green-text: #68d391;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+      /* Main Content - ADAPTIVE (COPY FROM PROFILE) */
+.main-content-wrapper {
+    flex: 1;
+    min-height: calc(100vh - 60px);
+    background: var(--bg-primary);
+    transition: all 0.3s ease;
+    margin-left: 0;
+    width: 100%;
+    margin-top: 60px;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.main-content-wrapper:not(.mobile) {
+    margin-left: 260px;
+    width: calc(100vw - 260px);
+}
+
+.main-content-wrapper:not(.mobile).sidebar-collapsed {
+    margin-left: 70px;
+    width: calc(100vw - 70px);
+}
+
+/* Mobile behavior */
+.main-content-wrapper.mobile {
+    width: 100%;
+    margin-left: 0;
+}
+
+.main-content-wrapper.mobile.sidebar-open {
+    transform: translateX(280px);
+    width: calc(100% - 280px);
+}
+
+        .loans-container {
+            min-height: calc(100vh - 60px);
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            padding: 20px;
+        }
+
+        .my-loans {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .page-header h3 {
+            color: var(--text-primary);
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .page-header h3 i {
+            color: var(--maroon-primary);
+        }
+
+        .btn-primary {
+            background: var(--maroon-button-bg);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            white-space: nowrap;
+        }
+
+        .btn-primary:hover {
+            background: var(--maroon-button-hover);
+        }
+
+        .btn-primary.disabled {
+            background: var(--text-muted);
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-primary.disabled:hover {
+            background: var(--text-muted);
+        }
+
+        .section {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        /* FIXED SECTION TITLE */
+        .section-title {
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0;
+            background: transparent;
+            border: none;
+        }
+
+        .section-title i {
+            color: var(--maroon-primary);
+        }
+
+        .badge {
+            background: var(--maroon-badge);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        /* Loans Grid - FIXED FOR RESPONSIVENESS */
+        .loans-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1rem;
+            width: 100%;
+        }
+
+        .loan-card {
+            background: var(--bg-secondary);
+            padding: 1.25rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--maroon-primary);
+            border: 1px solid var(--border-color);
+            transition: all 0.3s ease;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .loan-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .loan-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.75rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .loan-type {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .loan-type i {
+            color: var(--maroon-primary);
+        }
+
+        .loan-status {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .loan-status.active {
+            background: #c6f6d5;
+            color: #22543d;
+        }
+
+        .dark-mode .loan-status.active {
+            background: #22543d;
+            color: #68d391;
+        }
+
+        .loan-amount {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+        }
+
+        .loan-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .detail {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            align-items: center;
+        }
+
+        .detail span:first-child {
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .detail span:last-child {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .loan-progress {
+            margin-bottom: 1rem;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--maroon-primary), #d4af37);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            text-align: right;
+        }
+
+        .loan-actions {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-outline {
+            background: var(--bg-card);
+            color: var(--maroon-text);
+            border: 1px solid var(--maroon-border);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-width: 120px;
+        }
+
+        .btn-outline:hover {
+            background: var(--maroon-button-bg);
+            color: white;
+        }
+
+        .btn-link {
+            background: transparent;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            min-width: 120px;
+        }
+
+        .btn-link:hover {
+            background: var(--bg-secondary);
+            border-color: var(--border-color);
+            color: var(--maroon-text);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--maroon-primary);
+            opacity: 0.7;
+        }
+
+        .empty-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .empty-subtext {
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            width: 90%;
+            max-width: 450px;
+            max-height: 85vh;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .modal-header h4 {
+            margin: 0;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 1.25rem;
+            flex: 1;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            padding: 1.25rem;
+            border-top: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        /* Detail Rows in Modal */
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            min-height: 32px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: var(--text-muted);
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .detail-value {
+            color: var(--text-primary);
+            font-weight: 600;
+            flex: 1;
+            text-align: right;
+        }
+
+        .loan-details-modal {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+            overflow: hidden;
+        }
+
+        /* Payment Modal Styles */
+        .payment-methods {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+        }
+
+        .payment-method {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 6px;
+            gap: 1rem;
+        }
+
+        .payment-method:hover {
+            background: var(--bg-secondary);
+        }
+
+        .payment-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--maroon-primary);
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .payment-info {
+            flex: 1;
+        }
+
+        .payment-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.95rem;
+            margin-bottom: 0.2rem;
+        }
+
+        .payment-description {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        .payment-fee {
+            color: var(--maroon-text);
+            font-weight: 600;
+            font-size: 0.85rem;
+            margin-right: 1rem;
+        }
+
+        .payment-radio {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .radio-circle {
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--border-color);
+            border-radius: 50%;
+            transition: all 0.3s ease;
+        }
+
+        .radio-circle.selected {
+            border-color: var(--maroon-primary);
+            background: var(--maroon-primary);
+            box-shadow: inset 0 0 0 3px var(--bg-card);
+        }
+
+        .payment-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 0.25rem 0;
+        }
+
+        .payment-summary {
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .summary-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        .summary-details {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .summary-row.total {
+            border-top: 1px solid var(--border-color);
+            padding-top: 0.5rem;
+            margin-top: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .contact-admin {
+            text-align: center;
+            padding: 1.5rem 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-top: 1.5rem;
+        }
+
+        .contact-icon {
+            font-size: 2rem;
+            color: var(--maroon-primary);
+            margin-bottom: 0.75rem;
+        }
+
+        .contact-text h5 {
+            margin: 0 0 0.5rem 0;
+            color: var(--text-primary);
+            font-size: 1rem;
+        }
+
+        .contact-text p {
+            margin: 0 0 1rem 0;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            line-height: 1.4;
+        }
+
+        .contact-btn {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Loading State */
+        .loading-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-muted);
+            background: var(--bg-card);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .loading-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--maroon-primary);
+            opacity: 0.7;
+        }
+
+        .loading-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .loading-subtext {
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive Design for My Loans */
+        @media (max-width: 768px) {
+               .main-content-wrapper {
+        width: 100% !important;
+        margin-left: 0 !important;
+        transform: translateX(0);
+        transition: transform 0.3s ease;
+    }
+    
+    .main-content-wrapper.mobile.sidebar-open {
+        transform: translateX(280px);
+        width: calc(100% - 280px) !important;
+    }
+    
+    .loans-container {
+        padding: 15px;
+    }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .loans-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .loan-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .loan-actions {
+                flex-direction: column;
+            }
+
+            .btn-outline, .btn-link {
+                min-width: 100%;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 0.5rem;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+            }
+
+            .modal-footer button {
+                width: 100%;
+            }
+
+            .detail-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.2rem;
+                padding: 0.5rem 0;
+            }
+
+            .detail-value {
+                text-align: left;
+                width: 100%;
+            }
+
+            .payment-method {
+                padding: 0.75rem;
+                gap: 0.75rem;
+            }
+
+            .payment-icon {
+                width: 35px;
+                height: 35px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .loans-container {
+                padding: 10px;
+            }
+
+            .section {
+                padding: 1rem;
+            }
+
+            .loan-details {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-content {
+                width: 100%;
+                margin: 0;
+                border-radius: 0;
+                max-height: 100vh;
+            }
+
+            .modal-header,
+            .modal-body,
+            .modal-footer {
+                padding: 1rem;
+            }
+
+            .detail-row {
+                font-size: 0.8rem;
+            }
+
+            .payment-method {
+                flex-wrap: wrap;
+            }
+
+            .payment-fee {
+                margin-right: 0;
+                margin-left: auto;
+            }
+        }
+
+        @media (max-height: 700px) {
+            .modal-content {
+                max-height: 95vh;
+            }
+            
+            .detail-row {
+                padding: 0.4rem 0;
+                min-height: 28px;
+            }
+            
+            .modal-header,
+            .modal-body,
+            .modal-footer {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- NAVBAR INCLUDE -->
+    {% include "User/Navbar.html" %}
+    
+    <!-- MAIN CONTENT WRAPPER -->
+    <div class="main-content-wrapper" id="mainContentWrapper">
+        <div class="loans-container">
+            <!-- My Loans Content -->
+            <div class="my-loans">
+                <div class="page-header">
+                    <h3><i class="fas fa-file-invoice-dollar"></i> My Loans</h3>
+                    <div class="header-actions">
+                        <button class="btn-primary" id="applyNewLoan">
+                            <i class="fas fa-plus-circle"></i> Apply New Loan
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Active Loans -->
+                <div class="section" id="activeLoansSection">
+                    <h4 class="section-title">
+                        <i class="fas fa-clock"></i> Active Loans
+                        <span class="badge" id="activeLoansCount">0</span>
+                    </h4>
+                    <div class="loans-grid" id="loansGrid">
+                        <!-- Loans will be dynamically populated from database -->
+                    </div>
+                </div>
+
+                <!-- Loan History -->
+                <div class="section" id="loanHistorySection">
+                    <h4 class="section-title">
+                        <i class="fas fa-history"></i> Loan History
+                        <span class="badge" id="historyLoansCount">0</span>
+                    </h4>
+                    <div class="loans-grid" id="loanHistoryGrid">
+                        <!-- Loan history will be dynamically populated from database -->
+                    </div>
+                </div>
+
+                <!-- Empty State -->
+                <div class="empty-state hidden" id="emptyState">
+                    <div class="empty-icon">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                    </div>
+                    <div class="empty-text">No Active Loans</div>
+                    <div class="empty-subtext">You don't have any active loans at the moment</div>
+                    <button class="btn-primary" id="applyFirstLoan">
+                        <i class="fas fa-plus-circle"></i> Apply for Your First Loan
+                    </button>
+                </div>
+
+                <!-- Empty State for History -->
+                <div class="empty-state hidden" id="emptyHistoryState">
+                    <div class="empty-icon">
+                        <i class="fas fa-history"></i>
+                    </div>
+                    <div class="empty-text">No Loan History</div>
+                    <div class="empty-subtext">You haven't applied for any loans yet</div>
+                </div>
+
+                <!-- Loading State -->
+                <div class="loading-state" id="loadingState">
+                    <div class="loading-icon">
+                        <i class="fas fa-spinner fa-spin"></i>
+                    </div>
+                    <div class="loading-text">Loading Loans</div>
+                    <div class="loading-subtext">Please wait while we fetch your loan information</div>
+                </div>
+
+                <!-- Loan Details Modal -->
+                <div class="modal-overlay hidden" id="loanModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h4>Loan Details</h4>
+                            <button class="modal-close" id="closeLoanModal">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="loan-details-modal" id="loanDetailsContent">
+                                <!-- Loan details will be populated from database -->
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn-outline" id="closeLoanModalBtn">Close</button>
+                            <button class="btn-primary" id="makePaymentFromDetails">
+                                <i class="fas fa-credit-card"></i> Make Payment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Payment Method Modal -->
+                <div class="modal-overlay hidden" id="paymentModal">
+                    <div class="modal-content payment-modal">
+                        <div class="modal-header">
+                            <h4>Select Payment Method</h4>
+                            <button class="modal-close" id="closePaymentModal">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="payment-methods">
+                                <div class="payment-method" data-method="bank">
+                                    <div class="payment-icon">
+                                        <i class="fas fa-university"></i>
+                                    </div>
+                                    <div class="payment-info">
+                                        <div class="payment-title">Bank Transfer</div>
+                                        <div class="payment-description">Transfer to your bank account</div>
+                                    </div>
+                                    <div class="payment-fee">Fee: P50</div>
+                                    <div class="payment-radio">
+                                        <div class="radio-circle"></div>
+                                    </div>
+                                </div>
+
+                                <div class="payment-divider"></div>
+
+                                <div class="payment-method" data-method="gcash">
+                                    <div class="payment-icon">
+                                        <i class="fas fa-mobile-alt"></i>
+                                    </div>
+                                    <div class="payment-info">
+                                        <div class="payment-title">GCash</div>
+                                        <div class="payment-description">Transfer to your GCash wallet</div>
+                                    </div>
+                                    <div class="payment-fee">Fee: P15</div>
+                                    <div class="payment-radio">
+                                        <div class="radio-circle"></div>
+                                    </div>
+                                </div>
+
+                                <div class="payment-divider"></div>
+
+                                <div class="payment-method" data-method="maya">
+                                    <div class="payment-icon">
+                                        <i class="fas fa-wallet"></i>
+                                    </div>
+                                    <div class="payment-info">
+                                        <div class="payment-title">Maya</div>
+                                        <div class="payment-description">Transfer to your Maya wallet</div>
+                                    </div>
+                                    <div class="payment-fee">Fee: P15</div>
+                                    <div class="payment-radio">
+                                        <div class="radio-circle"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="payment-summary hidden" id="paymentSummary">
+                                <div class="summary-title">Payment Summary</div>
+                                <div class="summary-details">
+                                    <div class="summary-row">
+                                        <span>Loan Balance:</span>
+                                        <span id="paymentLoanBalance">P0</span>
+                                    </div>
+                                    <div class="summary-row">
+                                        <span>Transaction Fee:</span>
+                                        <span id="paymentFee">P0</span>
+                                    </div>
+                                    <div class="summary-row total">
+                                        <span><strong>Total Amount:</strong></span>
+                                        <span><strong id="paymentTotal">P0</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="contact-admin" id="contactAdminSection">
+                                <div class="contact-icon">
+                                    <i class="fas fa-headset"></i>
+                                </div>
+                                <div class="contact-text">
+                                    <h5>Need Assistance?</h5>
+                                    <p>If you're experiencing issues with payment or need guidance, please contact our support team for assistance.</p>
+                                </div>
+                                <button class="btn-outline contact-btn" id="contactAdminBtn">
+                                    <i class="fas fa-envelope"></i> Contact Admin
+                                </button>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn-outline" id="cancelPayment">Cancel</button>
+                            <button class="btn-primary" id="proceedPayment" disabled>
+                                <i class="fas fa-credit-card"></i> Proceed to Payment
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% include "User/Chatbot.html" %}
+
+    <script>
+        // State
+        let currentLoans = [];
+        let loanHistory = [];
+        let selectedLoan = null;
+        let selectedPaymentMethod = '';
+
+        // DOM Elements
+        const mainContentWrapper = document.getElementById('mainContentWrapper');
+        const loansContainer = document.querySelector('.loans-container');
+        
+        // My Loans DOM Elements
+        const loansGrid = document.getElementById('loansGrid');
+        const loanHistoryGrid = document.getElementById('loanHistoryGrid');
+        const emptyState = document.getElementById('emptyState');
+        const emptyHistoryState = document.getElementById('emptyHistoryState');
+        const activeLoansSection = document.getElementById('activeLoansSection');
+        const loanHistorySection = document.getElementById('loanHistorySection');
+        const activeLoansCount = document.getElementById('activeLoansCount');
+        const historyLoansCount = document.getElementById('historyLoansCount');
+        const loanModal = document.getElementById('loanModal');
+        const paymentModal = document.getElementById('paymentModal');
+        const loanDetailsContent = document.getElementById('loanDetailsContent');
+        const paymentSummary = document.getElementById('paymentSummary');
+        const contactAdminSection = document.getElementById('contactAdminSection');
+        const paymentLoanBalance = document.getElementById('paymentLoanBalance');
+        const paymentFee = document.getElementById('paymentFee');
+        const paymentTotal = document.getElementById('paymentTotal');
+        const proceedPayment = document.getElementById('proceedPayment');
+        const loadingState = document.getElementById('loadingState');
+
+        // Initialize My Loans functionality
+        function initMyLoans() {
+            loadLoansFromDatabase();
+            setupMyLoansEventListeners();
+            setupNavbarIntegration();
+        }
+
+  // Setup integration with navbar
+function setupNavbarIntegration() {
+    // Listen for dark mode changes from navbar
+    window.addEventListener('darkModeChanged', function(event) {
+        const darkMode = event.detail.darkMode;
+        loansContainer.classList.toggle('dark-mode', darkMode);
+        
+        // Also apply to main wrapper for consistency
+        if (darkMode) {
+            mainContentWrapper.classList.add('dark-mode');
+        } else {
+            mainContentWrapper.classList.remove('dark-mode');
+        }
+    });
+
+    // Listen for sidebar toggle
+    window.addEventListener('sidebarToggled', function(event) {
+        const sidebarOpen = event.detail.sidebarOpen;
+        const isMobile = window.innerWidth <= 768;
+        
+        if (isMobile) {
+            mainContentWrapper.classList.toggle('sidebar-open', sidebarOpen);
+            mainContentWrapper.classList.add('mobile');
+        } else {
+            mainContentWrapper.classList.toggle('sidebar-collapsed', !sidebarOpen);
+            mainContentWrapper.classList.remove('mobile');
+        }
+    });
+
+    // Listen for screen size changes
+    window.addEventListener('resize', checkScreenSize);
+    
+    // Check initial state
+    checkScreenSize();
+    
+    // Check initial dark mode from localStorage
+    const savedDarkMode = localStorage.getItem('darkMode');
+    if (savedDarkMode === 'true') {
+        loansContainer.classList.add('dark-mode');
+        mainContentWrapper.classList.add('dark-mode');
+    }
+}
+
+function checkScreenSize() {
+    const isMobile = window.innerWidth <= 768;
+    
+    if (isMobile) {
+        mainContentWrapper.classList.add('mobile');
+        mainContentWrapper.classList.remove('sidebar-collapsed');
+    } else {
+        mainContentWrapper.classList.remove('mobile');
+        mainContentWrapper.classList.remove('sidebar-open');
+        
+        // Check initial sidebar state
+        const sidebar = document.querySelector('.sidebar');
+        if (sidebar && sidebar.classList.contains('collapsed')) {
+            mainContentWrapper.classList.add('sidebar-collapsed');
+        } else {
+            mainContentWrapper.classList.remove('sidebar-collapsed');
+        }
+    }
+
+    // Check initial dark mode from any existing element
+    const dashboardContainer = document.querySelector('.dashboard-container');
+    const body = document.body;
+    if ((dashboardContainer && dashboardContainer.classList.contains('dark-mode')) || 
+        body.classList.contains('dark-mode')) {
+        loansContainer.classList.add('dark-mode');
+        mainContentWrapper.classList.add('dark-mode');
+    }
+}
+
+      
+        // Load loans data from Flask backend - REAL DATA FROM DATABASE
+        async function loadLoansFromDatabase() {
+            try {
+                loadingState.classList.remove('hidden');
+                
+                // Fetch real data from API
+                const response = await fetch('/api/my-loans');
+                
+                if (!response.ok) {
+                    throw new Error('Failed to fetch loans data');
+                }
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    currentLoans = data.active_loans || [];
+                    loanHistory = data.loan_history || [];
+                    
+                    renderLoans();
+                    renderLoanHistory();
+                    updateEmptyStates();
+                } else {
+                    throw new Error(data.error || 'Failed to load loan data');
+                }
+                
+                loadingState.classList.add('hidden');
+                
+            } catch (error) {
+                console.error('Error loading loans:', error);
+                showError('Failed to load loan data. Please try again.');
+                loadingState.classList.add('hidden');
+                
+                // Fallback to empty data
+                currentLoans = [];
+                loanHistory = [];
+                renderLoans();
+                renderLoanHistory();
+                updateEmptyStates();
+            }
+        }
+
+        // Render active loans to the grid
+        function renderLoans() {
+            loansGrid.innerHTML = '';
+            activeLoansCount.textContent = currentLoans.length;
+
+            currentLoans.forEach(loan => {
+                const loanCard = createLoanCard(loan, true);
+                loansGrid.appendChild(loanCard);
+            });
+        }
+
+        // Render loan history
+        function renderLoanHistory() {
+            loanHistoryGrid.innerHTML = '';
+            historyLoansCount.textContent = loanHistory.length;
+
+            loanHistory.forEach(loan => {
+                const loanCard = createLoanCard(loan, false);
+                loanHistoryGrid.appendChild(loanCard);
+            });
+        }
+
+        // Create loan card element
+        function createLoanCard(loan, isActive) {
+            const card = document.createElement('div');
+            card.className = 'loan-card';
+            
+            // Calculate progress for active loans
+            const progress = isActive ? calculateProgress(loan.amount, loan.balance) : 100;
+            
+            // Format dates
+            const dueDate = loan.due_date ? new Date(loan.due_date).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            }) : 'N/A';
+            
+            const applicationDate = loan.application_date ? new Date(loan.application_date).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            }) : 'N/A';
+
+            // Get icon based on loan type
+            const icon = getLoanIcon(loan.loan_type);
+
+            card.innerHTML = `
+                <div class="loan-header">
+                    <div class="loan-type">
+                        <i class="${icon}"></i>
+                        ${loan.loan_type}
+                    </div>
+                    <div class="loan-status ${loan.status}">${loan.status}</div>
+                </div>
+                <div class="loan-amount">P${parseFloat(loan.amount).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</div>
+                <div class="loan-details">
+                    <div class="detail">
+                        <span><i class="fas fa-balance-scale"></i> Balance:</span>
+                        <strong>P${parseFloat(loan.balance).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</strong>
+                    </div>
+                    <div class="detail">
+                        <span><i class="fas fa-calendar-alt"></i> Monthly Payment:</span>
+                        <span>P${parseFloat(loan.monthly_payment).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                    </div>
+                    <div class="detail">
+                        <span><i class="fas fa-calendar-day"></i> ${isActive ? 'Due Date' : 'Application Date'}:</span>
+                        <span>${isActive ? dueDate : applicationDate}</span>
+                    </div>
+                    <div class="detail">
+                        <span><i class="fas fa-calendar-alt"></i> Repayment Period:</span>
+                        <span>${loan.term_months} months</span>
+                    </div>
+                </div>
+                ${isActive ? `
+                <div class="loan-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width: ${progress}%"></div>
+                    </div>
+                    <div class="progress-text">${progress}% Paid</div>
+                </div>
+                ` : ''}
+                <div class="loan-actions">
+                    ${isActive ? `
+                    <button class="btn-outline make-payment-btn" data-loan-id="${loan.id}">
+                        <i class="fas fa-credit-card"></i> Make Payment
+                    </button>
+                    ` : ''}
+                    <button class="btn-link view-details-btn" data-loan-id="${loan.id}">
+                        <i class="fas fa-eye"></i> View Details
+                    </button>
+                </div>
+            `;
+            return card;
+        }
+
+        // Calculate loan progress percentage
+        function calculateProgress(amount, balance) {
+            const paid = parseFloat(amount) - parseFloat(balance);
+            return Math.round((paid / parseFloat(amount)) * 100);
+        }
+
+        // Get appropriate icon for loan type
+        function getLoanIcon(loanType) {
+            const icons = {
+                'Emergency Loan': 'fas fa-first-aid',
+                'Personal Loan': 'fas fa-user',
+                'Salary Loan': 'fas fa-money-bill-wave',
+                'Business Loan': 'fas fa-briefcase',
+                'Housing Loan': 'fas fa-home',
+                'Regular Loan': 'fas fa-file-invoice-dollar',
+                'Christmas Loan': 'fas fa-gift',
+                'Mid Year Loan': 'fas fa-sun',
+                'Special Loan': 'fas fa-star',
+                'In-Kind Loan': 'fas fa-box'
+            };
+            return icons[loanType] || 'fas fa-file-invoice-dollar';
+        }
+
+        // Update empty state visibility
+        function updateEmptyStates() {
+            // Active loans empty state
+            if (currentLoans.length === 0) {
+                emptyState.classList.remove('hidden');
+                activeLoansSection.classList.add('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                activeLoansSection.classList.remove('hidden');
+            }
+
+            // Loan history empty state
+            if (loanHistory.length === 0) {
+                emptyHistoryState.classList.remove('hidden');
+                loanHistorySection.classList.add('hidden');
+            } else {
+                emptyHistoryState.classList.add('hidden');
+                loanHistorySection.classList.remove('hidden');
+            }
+        }
+
+        // Show loan details modal
+        async function showLoanDetails(loanId) {
+            try {
+                // Find loan in current loans or history
+                selectedLoan = [...currentLoans, ...loanHistory].find(loan => loan.id === loanId);
+                
+                if (selectedLoan) {
+                    renderLoanDetails(selectedLoan);
+                    loanModal.classList.remove('hidden');
+                } else {
+                    throw new Error('Loan not found');
+                }
+            } catch (error) {
+                console.error('Error loading loan details:', error);
+                showError('Failed to load loan details. Please try again.');
+            }
+        }
+
+        // Render loan details in modal
+        function renderLoanDetails(loan) {
+            const progress = calculateProgress(loan.amount, loan.balance);
+            const applicationDate = loan.application_date ? new Date(loan.application_date).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            }) : 'N/A';
+            
+            const approvalDate = loan.approval_date ? new Date(loan.approval_date).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            }) : 'Not approved yet';
+            
+            const dueDate = loan.due_date ? new Date(loan.due_date).toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            }) : 'N/A';
+
+            loanDetailsContent.innerHTML = `
+                <div class="detail-row">
+                    <span class="detail-label">Loan Type:</span>
+                    <span class="detail-value">${loan.loan_type}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Loan Amount:</span>
+                    <span class="detail-value">P${parseFloat(loan.amount).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Repayment Period:</span>
+                    <span class="detail-value">${loan.term_months} months</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Interest Rate:</span>
+                    <span class="detail-value">${parseFloat(loan.interest_rate).toFixed(2)}%</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Remaining Balance:</span>
+                    <span class="detail-value">P${parseFloat(loan.balance).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Monthly Payment:</span>
+                    <span class="detail-value">P${parseFloat(loan.monthly_payment).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Next Due Date:</span>
+                    <span class="detail-value">${dueDate}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Progress:</span>
+                    <span class="detail-value">${progress}% Paid</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Application Date:</span>
+                    <span class="detail-value">${applicationDate}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Approval Date:</span>
+                    <span class="detail-value">${approvalDate}</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label">Status:</span>
+                    <span class="detail-value">${loan.status}</span>
+                </div>
+            `;
+        }
+
+        // Show payment modal
+        function showPaymentModal(loanId) {
+            selectedLoan = currentLoans.find(loan => loan.id === loanId);
+            if (!selectedLoan) return;
+
+            selectedPaymentMethod = '';
+            updatePaymentMethodSelection();
+            updatePaymentSummary();
+            paymentModal.classList.remove('hidden');
+        }
+
+        // Update payment method selection UI
+        function updatePaymentMethodSelection() {
+            document.querySelectorAll('.payment-method').forEach(method => {
+                const radioCircle = method.querySelector('.radio-circle');
+                if (method.dataset.method === selectedPaymentMethod) {
+                    radioCircle.classList.add('selected');
+                } else {
+                    radioCircle.classList.remove('selected');
+                }
+            });
+
+            if (selectedPaymentMethod) {
+                paymentSummary.classList.remove('hidden');
+                contactAdminSection.classList.add('hidden');
+                proceedPayment.disabled = false;
+            } else {
+                paymentSummary.classList.add('hidden');
+                contactAdminSection.classList.remove('hidden');
+                proceedPayment.disabled = true;
+            }
+        }
+
+        // Update payment summary
+        function updatePaymentSummary() {
+            if (!selectedLoan) return;
+
+            const fee = getTransactionFee();
+            const total = parseFloat(selectedLoan.balance) + fee;
+
+            paymentLoanBalance.textContent = `P${parseFloat(selectedLoan.balance).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            paymentFee.textContent = `P${fee}`;
+            paymentTotal.textContent = `P${total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+        }
+
+        // Get transaction fee based on selected method
+        function getTransactionFee() {
+            switch (selectedPaymentMethod) {
+                case 'bank': return 50;
+                case 'gcash': return 15;
+                case 'maya': return 15;
+                default: return 0;
+            }
+        }
+
+        // Process payment - REAL API CALL
+        async function processPayment() {
+            if (!selectedPaymentMethod || !selectedLoan) return;
+
+            const fee = getTransactionFee();
+            const total = parseFloat(selectedLoan.balance) + fee;
+
+            try {
+                const response = await fetch('/api/process-payment', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        loan_id: selectedLoan.id,
+                        payment_method: selectedPaymentMethod,
+                        amount: selectedLoan.monthly_payment,
+                        fee: fee
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Payment failed');
+                }
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    showSuccess('Payment processed successfully!');
+                    closePaymentModal();
+                    // Reload loans to reflect the payment
+                    loadLoansFromDatabase();
+                } else {
+                    throw new Error(data.error || 'Payment failed');
+                }
+            } catch (error) {
+                console.error('Error processing payment:', error);
+                showError('Failed to process payment. Please try again.');
+            }
+        }
+
+        // Contact admin
+        function contactAdmin() {
+            alert('Please contact our support team at:\n\nEmail: support@company.com\nPhone: +63 912 345 6789\n\nWe are available Monday to Friday, 9:00 AM to 6:00 PM.');
+        }
+
+        // Close modals
+        function closeLoanModal() {
+            loanModal.classList.add('hidden');
+            selectedLoan = null;
+        }
+
+        function closePaymentModal() {
+            paymentModal.classList.add('hidden');
+            selectedLoan = null;
+            selectedPaymentMethod = '';
+        }
+
+        // Apply for new loan
+        function applyForNewLoan() {
+            window.location.href = 'ApplyForLoan.html';
+        }
+
+        // Show success message
+        function showSuccess(message) {
+            // You can use a toast library or custom alert
+            alert('Success: ' + message);
+        }
+
+        // Show error message
+        function showError(message) {
+            // You can use a toast library or custom alert
+            alert('Error: ' + message);
+        }
+
+        // Setup My Loans event listeners
+        function setupMyLoansEventListeners() {
+            // Apply for loan buttons
+            document.getElementById('applyNewLoan').addEventListener('click', applyForNewLoan);
+            document.getElementById('applyFirstLoan').addEventListener('click', applyForNewLoan);
+
+            // Loan actions (delegated)
+            loansGrid.addEventListener('click', (e) => {
+                if (e.target.closest('.view-details-btn')) {
+                    const loanId = parseInt(e.target.closest('.view-details-btn').dataset.loanId);
+                    showLoanDetails(loanId);
+                } else if (e.target.closest('.make-payment-btn')) {
+                    const loanId = parseInt(e.target.closest('.make-payment-btn').dataset.loanId);
+                    showPaymentModal(loanId);
+                }
+            });
+
+            // Loan history actions
+            loanHistoryGrid.addEventListener('click', (e) => {
+                if (e.target.closest('.view-details-btn')) {
+                    const loanId = parseInt(e.target.closest('.view-details-btn').dataset.loanId);
+                    showLoanDetails(loanId);
+                }
+            });
+
+            // Loan modal
+            document.getElementById('closeLoanModal').addEventListener('click', closeLoanModal);
+            document.getElementById('closeLoanModalBtn').addEventListener('click', closeLoanModal);
+            document.getElementById('makePaymentFromDetails').addEventListener('click', () => {
+                if (selectedLoan) {
+                    closeLoanModal();
+                    showPaymentModal(selectedLoan.id);
+                }
+            });
+
+            // Payment modal
+            document.getElementById('closePaymentModal').addEventListener('click', closePaymentModal);
+            document.getElementById('cancelPayment').addEventListener('click', closePaymentModal);
+
+            // Payment methods
+            document.querySelectorAll('.payment-method').forEach(method => {
+                method.addEventListener('click', () => {
+                    selectedPaymentMethod = method.dataset.method;
+                    updatePaymentMethodSelection();
+                    updatePaymentSummary();
+                });
+            });
+
+            // Payment actions
+            document.getElementById('proceedPayment').addEventListener('click', processPayment);
+            document.getElementById('contactAdminBtn').addEventListener('click', contactAdmin);
+
+            // Close modals when clicking outside
+            document.querySelectorAll('.modal-overlay').forEach(overlay => {
+                overlay.addEventListener('click', (e) => {
+                    if (e.target === overlay) {
+                        if (overlay.id === 'loanModal') closeLoanModal();
+                        if (overlay.id === 'paymentModal') closePaymentModal();
+                    }
+                });
+            });
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            initMyLoans();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Dashboard - HIAns CLMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    
+</head>
+
+<style>
+    /* CSS VARIABLES - CENTRALIZED DARK MAROON CONTROL */
+.dashboard-container {
+    --bg-primary: #fdf6e3; /* Light beige */
+    --bg-secondary: #ffffff; /* White */
+    --bg-card: #ffffff; /* White */
+    --text-primary: #2d3748; /* Dark gray/navy */
+    --text-secondary: #4a5568; /* Medium gray */
+    --text-muted: #718096; /* Light gray */
+    --border-color: #e2e8f0; /* Light border */
+    --sidebar-bg: linear-gradient(135deg, #5a0000 0%, #8B0000 100%); /* DARK maroon gradient - LIGHT MODE */
+    --header-bg: #ffffff; /* White */
+    --accent-gold: #D4AF37; /* Gold accent */
+    --navbar-height: 60px;
+    --sidebar-width: 260px;
+    --sidebar-collapsed-width: 70px;
+    
+    /* DARK MAROON COLORS - LIGHT MODE (DEFAULT) */
+    --maroon-primary: #8B0000;
+    --maroon-dark: #5a0000;
+    --maroon-light: #a52a2a;
+    --maroon-badge: #ff4444;
+    --maroon-unread-bg: rgba(139, 0, 0, 0.05);
+    --maroon-button-bg: #8B0000;
+    --maroon-button-hover: #b22222;
+    --maroon-text: #8B0000;
+    --maroon-icon: #8B0000;
+    
+    /* GREEN COLORS - LIGHT MODE */
+    --green-primary: #22543d;
+    --green-light: #38a169;
+    --green-bg: #c6f6d5;
+    --green-text: #22543d;
+}
+
+.dashboard-container.dark-mode {
+    --bg-primary: #1a202c; /* Navy blue */
+    --bg-secondary: #2d3748; /* Dark blue-gray */
+    --bg-card: #2d3748; /* Dark blue-gray */
+    --text-primary: #f7fafc; /* White */
+    --text-secondary: #e2e8f0; /* Light gray */
+    --text-muted: #a0aec0; /* Medium gray */
+    --border-color: #4a5568; /* Dark border */
+    --sidebar-bg: linear-gradient(135deg, #1e324b 0%, #283647 100%); /* NAVY BLUE gradient - DARK MODE */
+    --header-bg: #2d3748; /* Dark blue-gray */
+    
+    /* DARK MAROON COLORS - DARK MODE (CONTROL THESE) */
+    --maroon-primary: #e53e3e;      /* Main maroon color */
+    --maroon-dark: #742a2a;         /* Dark maroon */
+    --maroon-light: #fc8181;        /* Light maroon */
+    --maroon-badge: #e53e3e;        /* Badge backgrounds */
+    --maroon-unread-bg: rgba(229, 62, 62, 0.1); /* Unread background */
+    --maroon-button-bg: #e53e3e;    /* Button backgrounds */
+    --maroon-button-hover: #c53030; /* Button hover states */
+    --maroon-text: #e53e3e;         /* Text labels */
+    --maroon-icon: #e53e3e;         /* Icons */
+    
+    /* GREEN COLORS - DARK MODE (FIXED FOR READABILITY) */
+    --green-primary: #68d391;
+    --green-light: #9ae6b4;
+    --green-bg: #22543d;
+    --green-text: #68d391;
+}
+
+.dashboard-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+}
+
+/* TOP NAVBAR - STATIC AND FULL WIDTH */
+.top-navbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--header-bg);
+    padding: 0.75rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1001;
+    height: var(--navbar-height);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.navbar-left {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.menu-toggle {
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 4px;
+    transition: background 0.3s ease;
+    z-index: 1002;
+}
+
+.menu-toggle:hover {
+    background: var(--bg-secondary);
+}
+
+.navbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+}
+
+.logo-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: #B8860B;
+    font-style: italic;
+    letter-spacing: 0.5px;
+}
+
+.navbar-right {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+/* Icon buttons in navbar */
+.icon-btn {
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    cursor: pointer;
+    padding: 0.5rem;
+    border-radius: 50%;
+    transition: background 0.3s ease;
+    position: relative;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-btn:hover {
+    background: var(--bg-secondary);
+}
+
+/* User Profile in Navbar */
+.user-profile-navbar {
+    position: relative;
+}
+
+.user-avatar-navbar {
+    width: 40px;
+    height: 40px;
+    background: var(--accent-gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: var(--maroon-dark);
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+}
+
+.user-avatar-navbar:hover {
+    transform: scale(1.05);
+}
+
+.profile-dropdown-navbar {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 200px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    margin-top: 0.5rem;
+}
+
+/* Notification and Message Wrappers */
+.notification-wrapper, .message-wrapper {
+    position: relative;
+}
+
+.notification-badge, .message-badge {
+    position: absolute;
+    top: -2px;
+    right: -2px;
+    background: var(--maroon-badge);
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 0.7rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+}
+
+.notification-dropdown, .message-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    width: 320px;
+    max-width: 90vw;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 1000;
+    margin-top: 0.5rem;
+}
+
+.notification-header, .message-header {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.notification-header h3, .message-header h3 {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--text-primary);
+}
+
+.mark-read-btn {
+    background: none;
+    border: none;
+    color: var(--maroon-text);
+    cursor: pointer;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.mark-read-btn:hover {
+    color: var(--maroon-button-hover);
+}
+
+.notification-list, .message-list {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.notification-item, .message-item {
+    padding: 1rem;
+    border-bottom: 1px solid var(--border-color);
+    cursor: pointer;
+    transition: background 0.3s ease;
+}
+
+.notification-item:hover, .message-item:hover {
+    background: var(--bg-secondary);
+}
+
+.notification-item.unread, .message-item.unread {
+    background: var(--maroon-unread-bg);
+}
+
+.notification-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.notification-icon {
+    color: var(--maroon-icon);
+    font-size: 1rem;
+}
+
+.notification-content {
+    flex: 1;
+}
+
+.notification-title {
+    font-weight: 500;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.notification-time {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.message-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+.message-avatar {
+    width: 32px;
+    height: 32px;
+    background: var(--maroon-button-bg);
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    flex-shrink: 0;
+}
+
+.message-content {
+    flex: 1;
+}
+
+.message-sender {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+}
+
+.message-preview {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+}
+
+.message-time {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+/* SIDEBAR - FIXED POSITIONING AND NO SCROLL */
+.sidebar {
+    width: var(--sidebar-width);
+    background: var(--sidebar-bg);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    height: calc(100vh - var(--navbar-height));
+    top: var(--navbar-height);
+    z-index: 1000;
+    box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    overflow: hidden; /* REMOVE ALL SCROLLBARS */
+}
+
+
+/* Mobile sidebar behavior */
+.sidebar.mobile {
+    width: 280px;
+    left: -280px;
+}
+
+.sidebar.mobile.mobile-open {
+    left: 0;
+}
+
+/* Desktop sidebar behavior */
+.sidebar:not(.mobile) {
+    left: 0;
+}
+
+.sidebar:not(.mobile).collapsed {
+    width: var(--sidebar-collapsed-width);
+}
+
+/* Sidebar User Profile Styles */
+.sidebar-user-profile {
+    padding: 1.5rem 1rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background: rgba(255, 255, 255, 0.05);
+    margin: 0.75rem;
+    border-radius: 8px;
+}
+
+.user-avatar-sidebar {
+    width: 50px;
+    height: 50px;
+    background: var(--accent-gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: var(--maroon-dark);
+    font-size: 1rem;
+    flex-shrink: 0;
+    overflow: hidden;
+}
+
+.avatar-initials-sidebar {
+    font-size: 1.1rem;
+    font-weight: 700;
+}
+
+.user-info-sidebar {
+    flex: 1;
+    min-width: 0;
+}
+
+.user-name-sidebar {
+    font-weight: 600;
+    color: white;
+    font-size: 0.95rem;
+    margin-bottom: 0.2rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.user-member-id-sidebar {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.7);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Collapsed Sidebar User Profile */
+.sidebar-user-profile-collapsed {
+    padding: 1rem 0;
+    display: flex;
+    justify-content: center;
+    position: relative;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    margin: 0 0.5rem 0.5rem 0.5rem;
+}
+
+.user-avatar-sidebar-collapsed {
+    width: 40px;
+    height: 40px;
+    background: var(--accent-gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    color: var(--maroon-dark);
+    font-size: 0.9rem;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.avatar-initials-sidebar-collapsed {
+    font-size: 0.9rem;
+    font-weight: 700;
+}
+
+.user-tooltip {
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.9);
+    color: white;
+    padding: 0.75rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 1001;
+    margin-left: 0.5rem;
+    min-width: 150px;
+}
+
+.user-avatar-sidebar-collapsed:hover + .user-tooltip {
+    opacity: 1;
+    visibility: visible;
+}
+
+.tooltip-name {
+    font-weight: 600;
+    margin-bottom: 0.2rem;
+}
+
+.tooltip-id {
+    font-size: 0.75rem;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+/* Navigation */
+.sidebar-nav {
+    flex: 1;
+    padding: 0.5rem 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    overflow-y: auto; /* Allow scrolling only for nav items */
+}
+
+.sidebar.collapsed .sidebar-nav {
+    padding: 0.5rem 0;
+    width: 100%;
+}
+
+.sidebar-nav ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    width: 100%;
+}
+
+.sidebar.collapsed .sidebar-nav ul {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.sidebar-nav li {
+    padding: 0.85rem 1.5rem;
+    margin: 0.25rem 0.75rem;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    transition: all 0.3s ease;
+    font-size: 0.95rem;
+    color: white;
+    position: relative;
+    width: calc(100% - 1.5rem);
+}
+
+.sidebar.collapsed .sidebar-nav li {
+    padding: 0.85rem;
+    margin: 0.25rem 0.5rem;
+    justify-content: center;
+    width: calc(100% - 1rem);
+}
+
+.sidebar-nav li:hover {
+    background: rgba(255, 255, 255, 0.15);
+    transform: translateX(3px);
+}
+
+.sidebar.collapsed .sidebar-nav li:hover {
+    transform: scale(1.03);
+}
+
+.sidebar-nav li.active {
+    background: rgba(212, 175, 55, 0.25);
+    border-left: 3px solid var(--accent-gold);
+    color: white;
+}
+
+.sidebar.collapsed .sidebar-nav li.active {
+    border-left: none;
+    border-radius: 8px;
+    background: rgba(212, 175, 55, 0.3);
+}
+
+.menu-icon {
+    font-size: 1.1rem;
+    width: 20px;
+    text-align: center;
+    color: white;
+}
+
+.sidebar.collapsed .menu-icon {
+    font-size: 1.2rem;
+    width: auto;
+}
+
+.menu-text {
+    font-weight: 500;
+    color: white;
+    font-size: 0.9rem;
+}
+
+.sidebar.collapsed .menu-text {
+    display: none;
+}
+
+/* Tooltip for collapsed state */
+.tooltip {
+    position: absolute;
+    left: 100%;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 0.5rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 1001;
+    margin-left: 0.5rem;
+}
+
+.sidebar.collapsed .sidebar-nav li:hover .tooltip {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Sidebar Footer */
+.sidebar-footer {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    display: flex;
+    justify-content: center;
+}
+
+.sidebar.collapsed .sidebar-footer {
+    padding: 1rem;
+}
+
+.logout-btn {
+    width: 100%;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 6px;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    transition: all 0.3s ease;
+    font-size: 0.9rem;
+}
+
+.sidebar.collapsed .logout-btn {
+    padding: 0.75rem;
+    width: auto;
+}
+
+.sidebar.collapsed .logout-btn span {
+    display: none;
+}
+
+.logout-btn:hover {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: rgba(255, 255, 255, 0.4);
+}
+
+/* Main Content - ADAPTIVE */
+.main-content {
+    flex: 1;
+    min-height: calc(100vh - var(--navbar-height));
+    background: var(--bg-primary);
+    transition: all 0.3s ease;
+    margin-left: 0;
+    width: 100%;
+    margin-top: var(--navbar-height);
+}
+
+/* Desktop behavior */
+.main-content:not(.mobile) {
+    margin-left: var(--sidebar-width);
+    width: calc(100% - var(--sidebar-width));
+}
+
+.main-content:not(.mobile).sidebar-collapsed {
+    margin-left: var(--sidebar-collapsed-width);
+    width: calc(100% - var(--sidebar-collapsed-width));
+}
+body {
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    width: 100%;
+}
+
+html {
+    overflow-x: hidden;
+}
+
+/* Mobile behavior */
+.main-content.mobile {
+    width: 100%;
+    margin-left: 0;
+}
+
+.main-content.mobile.sidebar-open {
+    transform: translateX(280px);
+    width: calc(100% - 280px);
+}
+
+/* Content Area */
+.content-area {
+    padding: 1.5rem;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    box-sizing: border-box;
+}
+
+/* PAGE HEADER WITH ICON */
+.page-header {
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.page-header h3 {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: var(--text-primary);
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.page-header h3 i {
+    color: var(--accent-gold);
+    font-size: 1.3rem;
+}
+
+/* Dashboard Content Styles - RESPONSIVE */
+.dashboard-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    width: 100%;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1rem;
+    width: 100%;
+}
+
+.stat-card {
+    background: var(--bg-card);
+    padding: 1.25rem;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--border-color);
+    min-width: 0; /* Prevent overflow */
+}
+
+.stat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 1rem;
+}
+
+.stat-icon {
+    width: 45px;
+    height: 45px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.stat-icon.savings {
+    background: #234e52;
+}
+
+.stat-icon.loans {
+    background: var(--maroon-primary);
+}
+
+.stat-icon.shares {
+    background: #2b6cb0;
+}
+
+.stat-icon.payment {
+    background: #dd6b20;
+}
+
+.stat-trend {
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.25rem 0.5rem;
+    border-radius: 12px;
+    flex-shrink: 0;
+}
+
+.stat-trend.positive {
+    background: var(--green-bg);
+    color: var(--green-text);
+}
+
+.stat-trend.negative {
+    background: #fed7d7;
+    color: var(--maroon-text);
+}
+
+.stat-trend.warning {
+    background: #fef5e7;
+    color: #dd6b20;
+}
+
+.stat-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+    word-break: break-word;
+}
+
+.stat-label {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    font-weight: 500;
+}
+
+.quick-actions {
+    background: var(--bg-card);
+    padding: 1.5rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.section-title {
+    color: var(--text-primary);
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    width: 100%;
+}
+
+.action-card {
+    background: var(--bg-secondary);
+    padding: 1.5rem 1rem;
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 1px solid var(--border-color);
+    min-width: 0;
+}
+
+.action-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    border-color: var(--accent-gold);
+}
+
+.action-icon {
+    font-size: 2rem;
+    margin-bottom: 0.75rem;
+    color: var(--maroon-icon);
+}
+
+.action-text {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    word-break: break-word;
+}
+
+.recent-activity {
+    background: var(--bg-card);
+    padding: 1.5rem;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.activity-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.view-all-btn {
+    background: var(--maroon-button-bg);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: background 0.3s ease;
+    flex-shrink: 0;
+}
+
+.view-all-btn:hover {
+    background: var(--maroon-button-hover);
+}
+
+.activity-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.activity-item {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    background: var(--bg-secondary);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.activity-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: white;
+    flex-shrink: 0;
+}
+
+.activity-icon.payment {
+    background: var(--maroon-primary);
+}
+
+.activity-icon.deposit {
+    background: var(--green-primary);
+}
+
+.activity-icon.loan {
+    background: #2b6cb0;
+}
+
+.activity-details {
+    flex: 1;
+    min-width: 150px;
+}
+
+.activity-title {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.25rem;
+    word-break: break-word;
+}
+
+.activity-date {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+}
+
+.activity-amount {
+    font-weight: 700;
+    font-size: 0.95rem;
+    flex-shrink: 0;
+}
+
+.activity-amount.positive {
+    color: var(--green-text);
+}
+
+.activity-amount.negative {
+    color: var(--maroon-text);
+}
+
+.activity-status {
+    padding: 0.25rem 0.75rem;
+    border-radius: 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: capitalize;
+    flex-shrink: 0;
+}
+
+.activity-status.completed {
+    background: var(--green-bg);
+    color: var(--green-text);
+}
+
+.activity-status.approved {
+    background: #e6f3ff;
+    color: #2b6cb0;
+}
+
+/* ADDITIONAL STYLES FOR SPA BEHAVIOR */
+.page-content {
+    display: none;
+}
+
+.page-content.active {
+    display: block;
+}
+
+.content-placeholder {
+    text-align: center;
+    padding: 3rem;
+    color: var(--text-muted);
+}
+
+.content-placeholder i {
+    font-size: 4rem;
+    margin-bottom: 1rem;
+    color: var(--accent-gold);
+}
+
+.content-placeholder h3 {
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+}
+
+.content-placeholder p {
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+
+/* Dropdown Item */
+.dropdown-item {
+    padding: 0.75rem 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    cursor: pointer;
+    transition: background 0.3s ease;
+    color: var(--text-primary);
+}
+
+.dropdown-item:hover {
+    background: var(--bg-secondary);
+}
+
+.dropdown-item i {
+    width: 16px;
+    text-align: center;
+    color: var(--text-muted);
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* RESPONSIVE DESIGN */
+/* Tablet Styles (768px - 1023px) */
+@media (max-width: 1023px) {
+    .content-area {
+        padding: 1.25rem;
+    }
+    
+    .page-header {
+        margin-bottom: 1.5rem;
+    }
+    
+    .page-header h3 {
+        font-size: 1.3rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.875rem;
+    }
+    
+    .actions-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.875rem;
+    }
+    
+    .activity-item {
+        padding: 0.875rem;
+    }
+    
+    .notification-dropdown, .message-dropdown {
+        width: 300px;
+        right: -20px;
+    }
+}
+
+/* Mobile Styles (767px and below) */
+@media (max-width: 767px) {
+    .top-navbar {
+        padding: 0.75rem 1rem;
+    }
+    
+    .logo-text {
+        display: none;
+    }
+    
+    .navbar-right {
+        gap: 0.25rem;
+    }
+    
+    .content-area {
+        padding: 1rem;
+    }
+    
+    .page-header {
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+    }
+    
+    .page-header h3 {
+        font-size: 1.2rem;
+        gap: 0.5rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+    
+    .stat-card {
+        padding: 1rem;
+    }
+    
+    .stat-value {
+        font-size: 1.25rem;
+    }
+    
+    .actions-grid {
+        grid-template-columns: 1fr;
+        gap: 0.75rem;
+    }
+    
+    .action-card {
+        padding: 1.25rem 0.75rem;
+    }
+    
+    .action-icon {
+        font-size: 1.75rem;
+    }
+    
+    .quick-actions,
+    .recent-activity {
+        padding: 1.25rem;
+    }
+    
+    .activity-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+    }
+    
+    .activity-item {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
+        padding: 0.875rem;
+    }
+    
+    .activity-details {
+        min-width: auto;
+        width: 100%;
+    }
+    
+    .notification-dropdown, .message-dropdown {
+        width: 280px;
+        right: -50px;
+        max-width: calc(100vw - 2rem);
+    }
+    
+    .profile-dropdown-navbar {
+        width: 180px;
+        right: 0;
+    }
+    
+    .icon-btn {
+        width: 36px;
+        height: 36px;
+        font-size: 1.1rem;
+    }
+}
+
+/* Small Mobile Styles (480px and below) */
+@media (max-width: 480px) {
+    .top-navbar {
+        padding: 0.5rem 0.75rem;
+    }
+    
+    .content-area {
+        padding: 0.75rem;
+    }
+    
+    .page-header h3 {
+        font-size: 1.1rem;
+    }
+    
+    .stats-grid {
+        gap: 0.5rem;
+    }
+    
+    .stat-card {
+        padding: 0.875rem;
+    }
+    
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 1.1rem;
+    }
+    
+    .stat-value {
+        font-size: 1.1rem;
+    }
+    
+    .actions-grid {
+        gap: 0.5rem;
+    }
+    
+    .action-card {
+        padding: 1rem 0.5rem;
+    }
+    
+    .action-icon {
+        font-size: 1.5rem;
+    }
+    
+    .quick-actions,
+    .recent-activity {
+        padding: 1rem;
+    }
+    
+    .section-title {
+        font-size: 1.1rem;
+    }
+    
+    .notification-dropdown, .message-dropdown {
+        width: 250px;
+        right: -30px;
+    }
+    
+    .profile-dropdown-navbar {
+        width: 160px;
+    }
+    
+    .user-avatar-navbar {
+        width: 36px;
+        height: 36px;
+        font-size: 0.8rem;
+    }
+}
+
+/* Large Desktop Styles (1200px and above) */
+@media (min-width: 1200px) {
+    .content-area {
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+}
+.sidebar * {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+</style>
+ 
+<body>
+    <div class="dashboard-container">
+        <!-- Top Navigation Bar - STATIC AND FULL WIDTH -->
+        <div class="top-navbar">
+            <div class="navbar-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="navbar-logo">
+                    <span class="logo-text">HIAns CLMS</span>
+                </div>
+            </div>
+            
+            <div class="navbar-right">
+                <!-- Dark Mode Toggle -->
+                <button class="icon-btn" id="darkModeToggle" title="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                
+                <!-- Notifications -->
+                <div class="notification-wrapper">
+                    <button class="icon-btn" id="notificationsToggle" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge hidden" id="notificationBadge"></span>
+                    </button>
+                    <div class="notification-dropdown hidden" id="notificationDropdown">
+                        <div class="notification-header">
+                            <h3>Notifications</h3>
+                            <button class="mark-read-btn" id="markAllRead">
+                                Mark all as read
+                            </button>
+                        </div>
+                        <div class="notification-list" id="notificationList">
+                            <!-- Notifications will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- User Profile -->
+                <div class="user-profile-navbar">
+                    <div class="user-avatar-navbar" id="userAvatarNavbar">
+                        <!-- Dynamic initials -->
+                    </div>
+                    <div class="profile-dropdown-navbar hidden" id="profileDropdown">
+                        <div class="dropdown-item" id="profileSettings">
+                            <i class="fas fa-user"></i>
+                            <span>Profile Settings</span>
+                        </div>
+                        <div class="dropdown-item" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Static Sidebar - NAVY BLUE DARK MODE -->
+        <div class="sidebar" id="sidebar">
+            <!-- User Profile Section in Sidebar -->
+            <div class="sidebar-user-profile" id="sidebarUserProfile">
+                <div class="user-avatar-sidebar">
+                    <span class="avatar-initials-sidebar" id="sidebarAvatarInitials"><!-- Dynamic --></span>
+                </div>
+                <div class="user-info-sidebar">
+                    <div class="user-name-sidebar" id="sidebarUserName"><!-- Dynamic --></div>
+                    <div class="user-member-id-sidebar" id="sidebarMemberId"><!-- Dynamic --></div>
+                </div>
+            </div>
+
+            <!-- Collapsed User Info (when sidebar is collapsed) -->
+            <div class="sidebar-user-profile-collapsed hidden" id="sidebarUserProfileCollapsed">
+                <div class="user-avatar-sidebar-collapsed">
+                    <span class="avatar-initials-sidebar-collapsed" id="collapsedAvatarInitials"><!-- Dynamic --></span>
+                </div>
+                <div class="user-tooltip">
+                    <div class="tooltip-name" id="tooltipUserName"><!-- Dynamic --></div>
+                    <div class="tooltip-id" id="tooltipMemberId"><!-- Dynamic --></div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul id="sidebarMenu">
+                    <!-- Menu items will be populated here -->
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="logout-btn" id="sidebarLogout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- DYNAMIC PAGE CONTENT AREA -->
+                <div id="dynamicContent">
+                    <!-- Dashboard Content (Default) -->
+                    <div id="dashboardPage" class="page-content active">
+                        <div class="page-header">
+                            <h3><i class="fa-solid fa-chart-line"></i> Dashboard</h3>
+                        </div>
+                        
+                        <div class="dashboard-content">
+                            <!-- Stats Overview -->
+                            <div class="stats-grid">
+                                <div class="stat-card">
+                                    <div class="stat-header">
+                                        <div class="stat-icon savings">
+                                            <i class="fas fa-piggy-bank"></i>
+                                        </div>
+                                        <div class="stat-trend positive" id="savingsTrend">+0%</div>
+                                    </div>
+                                    <div class="stat-content">
+                                        <div class="stat-value" id="savingsBalance">₱0.00</div>
+                                        <div class="stat-label">Total Savings</div>
+                                    </div>
+                                </div>
+
+                                <div class="stat-card">
+                                    <div class="stat-header">
+                                        <div class="stat-icon loans">
+                                            <i class="fas fa-file-invoice-dollar"></i>
+                                        </div>
+                                        <div class="stat-trend negative" id="loansTrend">-0%</div>
+                                    </div>
+                                    <div class="stat-content">
+                                        <div class="stat-value" id="loanBalance">₱0.00</div>
+                                        <div class="stat-label">Loan Balance</div>
+                                    </div>
+                                </div>
+
+                                <div class="stat-card">
+                                    <div class="stat-header">
+                                        <div class="stat-icon shares">
+                                            <i class="fas fa-chart-pie"></i>
+                                        </div>
+                                        <div class="stat-trend positive" id="sharesTrend">+0%</div>
+                                    </div>
+                                    <div class="stat-content">
+                                        <div class="stat-value" id="sharesValue">₱0.00</div>
+                                        <div class="stat-label">Capital Shares</div>
+                                    </div>
+                                </div>
+
+                                <div class="stat-card">
+                                    <div class="stat-header">
+                                        <div class="stat-icon payment">
+                                            <i class="fas fa-clock"></i>
+                                        </div>
+                                        <div class="stat-trend warning" id="paymentTrend">Due</div>
+                                    </div>
+                                    <div class="stat-content">
+                                        <div class="stat-value" id="upcomingPayment">₱0.00</div>
+                                        <div class="stat-label">Upcoming Payment</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Quick Actions -->
+                            <div class="quick-actions">
+                                <h4 class="section-title">
+                                    <i class="fas fa-tasks"></i> Quick Actions
+                                </h4>
+                                <div class="actions-grid" id="quickActionsGrid">
+                                    <!-- Quick actions will be populated here -->
+                                </div>
+                            </div>
+
+                            <!-- Recent Activity -->
+                            <div class="recent-activity">
+                                <div class="activity-header">
+                                    <h4 class="section-title">
+                                        <i class="fas fa-history"></i> Recent Transactions
+                                    </h4>
+                                    <button class="view-all-btn" id="viewAllTransactions">View All</button>
+                                </div>
+                                <div class="activity-list" id="recentActivityList">
+                                    <!-- Recent activities will be populated dynamically -->
+
+                                   
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+      
+ {% include "User/Chatbot.html" %}
+    <script>
+        // Menu configuration
+        const menuItems = [
+            { id: 'dashboard', text: 'Dashboard', icon: 'fas fa-chart-line', url: '/dashboard' },
+            { id: 'loans', text: 'My Loans', icon: 'fas fa-file-invoice-dollar', url: '/my-loans' },
+            { id: 'savings', text: 'My Savings', icon: 'fas fa-piggy-bank', url: '/my-savings' },
+            { id: 'shares', text: 'Capital Shares', icon: 'fas fa-chart-pie', url: '/capital-shares' },
+            { id: 'apply', text: 'Apply for Loan', icon: 'fas fa-hand-holding-usd', url: '/apply-for-loan' },
+            { id: 'withdraw', text: 'Withdraw Funds', icon: 'fas fa-money-bill-wave', url: '/withdraw-funds' },
+            
+            { id: 'history', text: 'Loan History', icon: 'fas fa-history', url: '/loan-history' },
+            { id: 'profile', text: 'Profile Settings', icon: 'fas fa-user-cog', url: '/user-profile' }
+        ];
+
+        const quickActions = [
+            { id: 'apply', text: 'Apply for Loan', icon: 'fas fa-hand-holding-usd', url: '/apply-for-loan' },
+            { id: 'savings', text: 'My Savings', icon: 'fas fa-piggy-bank', url: '/my-savings' },
+            { id: 'withdraw', text: 'Withdraw Funds', icon: 'fas fa-money-bill-wave', url: '/withdraw-funds' },
+           
+        ];
+
+        // State
+        let activeMenu = 'dashboard';
+        let darkMode = false;
+        let sidebarOpen = true;
+        let isMobile = false;
+
+        // DOM Elements
+        const dashboardContainer = document.querySelector('.dashboard-container');
+        const menuToggle = document.getElementById('menuToggle');
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        const sidebarMenu = document.getElementById('sidebarMenu');
+        const quickActionsGrid = document.getElementById('quickActionsGrid');
+        const recentActivityList = document.getElementById('recentActivityList');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const notificationList = document.getElementById('notificationList');
+        const notificationBadge = document.getElementById('notificationBadge');
+
+        // Initialize the application
+        function init() {
+            loadMenuItems();
+            loadQuickActions();
+            loadDashboardData();
+            loadNotifications();
+            setupEventListeners();
+            checkScreenSize();
+            setActiveMenu();
+            
+            if (!isMobile) {
+                sidebar.classList.remove('collapsed');
+                mainContent.classList.remove('sidebar-collapsed');
+            }
+        }
+
+        // Load menu items
+        function loadMenuItems() {
+            sidebarMenu.innerHTML = '';
+            menuItems.forEach(item => {
+                const li = document.createElement('li');
+                li.dataset.id = item.id;
+                li.innerHTML = `
+                    <a href="${item.url}" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.75rem; width: 100%;">
+                        <span class="menu-icon">
+                            <i class="${item.icon}"></i>
+                        </span>
+                        <span class="menu-text">${item.text}</span>
+                        <div class="tooltip">${item.text}</div>
+                    </a>
+                `;
+                sidebarMenu.appendChild(li);
+            });
+        }
+
+        // Load quick actions
+        function loadQuickActions() {
+            quickActionsGrid.innerHTML = '';
+            quickActions.forEach(action => {
+                const actionCard = document.createElement('div');
+                actionCard.className = 'action-card';
+                actionCard.innerHTML = `
+                    <a href="${action.url}" style="text-decoration: none; color: inherit; display: block; text-align: center;">
+                        <div class="action-icon">
+                            <i class="${action.icon}"></i>
+                        </div>
+                        <div class="action-text">${action.text}</div>
+                    </a>
+                `;
+                quickActionsGrid.appendChild(actionCard);
+            });
+        }
+
+        // Dynamic data loading
+        async function loadDashboardData() {
+            try {
+                const response = await fetch('/api/dashboard-data');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    updateDashboardUI(data);
+                } else {
+                    console.error('Failed to load dashboard data');
+                    showDefaultData();
+                }
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+                showDefaultData();
+            }
+        }
+
+        function updateDashboardUI(data) {
+            // Update stats cards
+            document.getElementById('savingsBalance').textContent = `₱${data.savings_balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('loanBalance').textContent = `₱${data.loan_balance.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('sharesValue').textContent = `₱${data.shares_value.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('upcomingPayment').textContent = `₱${data.upcoming_payment.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+
+            // Update trends
+            document.getElementById('savingsTrend').textContent = data.savings_trend === 'positive' ? '+12%' : '-0%';
+            document.getElementById('loansTrend').textContent = data.loans_trend === 'negative' ? '-8%' : '+0%';
+            document.getElementById('sharesTrend').textContent = data.shares_trend === 'positive' ? '+5%' : '+0%';
+            document.getElementById('paymentTrend').textContent = data.upcoming_payment > 0 ? 'Due' : 'Paid';
+
+            // Update user info
+            document.getElementById('sidebarUserName').textContent = data.user.fullname;
+            document.getElementById('sidebarMemberId').textContent = data.user.member_id;
+            document.getElementById('tooltipUserName').textContent = data.user.fullname;
+            document.getElementById('tooltipMemberId').textContent = data.user.member_id;
+            
+            const initials = getInitials(data.user.fullname);
+            document.getElementById('userAvatarNavbar').textContent = initials;
+            document.getElementById('sidebarAvatarInitials').textContent = initials;
+            document.getElementById('collapsedAvatarInitials').textContent = initials;
+
+            // Update recent transactions
+            updateRecentTransactions(data.recent_transactions);
+        }
+
+        function showDefaultData() {
+            // Show default/loading state
+            document.getElementById('savingsBalance').textContent = '₱0.00';
+            document.getElementById('loanBalance').textContent = '₱0.00';
+            document.getElementById('sharesValue').textContent = '₱0.00';
+            document.getElementById('upcomingPayment').textContent = '₱0.00';
+            
+            recentActivityList.innerHTML = '<div class="activity-item"><div class="activity-details"><div class="activity-title">Loading transactions...</div></div></div>';
+        }
+
+        function getInitials(fullname) {
+            return fullname.split(' ').map(name => name[0]).join('').toUpperCase();
+        }
+
+        function updateRecentTransactions(transactions) {
+            const recentActivityList = document.getElementById('recentActivityList');
+            recentActivityList.innerHTML = '';
+
+            if (transactions.length === 0) {
+                recentActivityList.innerHTML = '<div class="activity-item"><div class="activity-details"><div class="activity-title">No recent transactions</div></div></div>';
+                return;
+            }
+
+            transactions.forEach(transaction => {
+                const activityItem = document.createElement('div');
+                activityItem.className = 'activity-item';
+                
+                const iconClass = getTransactionIcon(transaction.type);
+                const amountClass = transaction.amount >= 0 ? 'positive' : 'negative';
+                const amountSign = transaction.amount >= 0 ? '+' : '';
+                
+                activityItem.innerHTML = `
+                    <div class="activity-icon ${transaction.type}">
+                        <i class="${iconClass}"></i>
+                    </div>
+                    <div class="activity-details">
+                        <div class="activity-title">${transaction.description}</div>
+                        <div class="activity-date">${transaction.date}</div>
+                    </div>
+                    <div class="activity-amount ${amountClass}">
+                        ${amountSign}₱${Math.abs(transaction.amount).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}
+                    </div>
+                    <div class="activity-status ${transaction.status}">
+                        ${transaction.status}
+                    </div>
+                `;
+                recentActivityList.appendChild(activityItem);
+            });
+        }
+
+        function getTransactionIcon(transactionType) {
+            const icons = {
+                'savings_deposit': 'fas fa-piggy-bank',
+                'savings_withdrawal': 'fas fa-money-bill-wave',
+                'loan_payment': 'fas fa-file-invoice-dollar',
+                'share_purchase': 'fas fa-chart-pie',
+                'loan_disbursement': 'fas fa-hand-holding-usd'
+            };
+            return icons[transactionType] || 'fas fa-exchange-alt';
+        }
+
+        // Load notifications dynamically
+        async function loadNotifications() {
+            try {
+                const response = await fetch('/api/notifications');
+                const notifications = await response.json();
+                
+                if (response.ok) {
+                    updateNotificationsUI(notifications);
+                }
+            } catch (error) {
+                console.error('Error loading notifications:', error);
+            }
+        }
+
+        function updateNotificationsUI(notifications) {
+            const notificationList = document.getElementById('notificationList');
+            const notificationBadge = document.getElementById('notificationBadge');
+            
+            notificationList.innerHTML = '';
+            
+            const unreadCount = notifications.filter(n => !n.is_read).length;
+            
+            if (unreadCount > 0) {
+                notificationBadge.textContent = unreadCount;
+                notificationBadge.classList.remove('hidden');
+            } else {
+                notificationBadge.classList.add('hidden');
+            }
+            
+            if (notifications.length === 0) {
+                notificationList.innerHTML = '<div class="notification-item"><div class="notification-content"><div class="notification-title">No notifications</div></div></div>';
+                return;
+            }
+            
+            notifications.forEach(notification => {
+                const notificationItem = document.createElement('div');
+                notificationItem.className = `notification-item ${!notification.is_read ? 'unread' : ''}`;
+                notificationItem.dataset.id = notification.id;
+                
+                const iconClass = getNotificationIcon(notification.type);
+                
+                notificationItem.innerHTML = `
+                    <div class="notification-icon">
+                        <i class="${iconClass}"></i>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">${notification.title}</div>
+                        <div class="notification-message">${notification.message}</div>
+                        <div class="notification-time">${notification.created_date}</div>
+                    </div>
+                `;
+                
+                notificationItem.addEventListener('click', () => markNotificationAsRead(notification.id));
+                notificationList.appendChild(notificationItem);
+            });
+        }
+
+        function getNotificationIcon(notificationType) {
+            const icons = {
+                'info': 'fas fa-info-circle',
+                'warning': 'fas fa-exclamation-triangle',
+                'success': 'fas fa-check-circle',
+                'error': 'fas fa-times-circle'
+            };
+            return icons[notificationType] || 'fas fa-bell';
+        }
+
+        async function markNotificationAsRead(notificationId) {
+            try {
+                const response = await fetch(`/api/mark-notification-read/${notificationId}`, {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    loadNotifications();
+                }
+            } catch (error) {
+                console.error('Error marking notification as read:', error);
+            }
+        }
+
+        async function markAllNotificationsAsRead() {
+            try {
+                const response = await fetch('/api/mark-all-notifications-read', {
+                    method: 'POST'
+                });
+                
+                if (response.ok) {
+                    loadNotifications();
+                }
+            } catch (error) {
+                console.error('Error marking all notifications as read:', error);
+            }
+        }
+
+        // Set active menu based on current URL
+        function setActiveMenu() {
+            const currentPath = window.location.pathname;
+            let activeMenuId = 'dashboard';
+            
+            const urlToMenuMap = {
+                '/dashboard': 'dashboard',
+                '/my-loans': 'loans',
+                '/my-savings': 'savings',
+                '/capital-shares': 'shares',
+                '/apply-for-loan': 'apply',
+                '/withdraw-funds': 'withdraw',
+               
+                '/loan-history': 'history',
+                '/user-profile': 'profile'
+            };
+            
+            activeMenuId = urlToMenuMap[currentPath] || 'dashboard';
+
+            // Update active state in sidebar
+            document.querySelectorAll('#sidebarMenu li').forEach(li => {
+                if (li.dataset.id === activeMenuId) {
+                    li.classList.add('active');
+                } else {
+                    li.classList.remove('active');
+                }
+            });
+        }
+
+        // Toggle sidebar
+        function toggleSidebar() {
+            sidebarOpen = !sidebarOpen;
+            
+            if (isMobile) {
+                sidebar.classList.toggle('mobile-open', sidebarOpen);
+                mainContent.classList.toggle('sidebar-open', sidebarOpen);
+            } else {
+                sidebar.classList.toggle('collapsed', !sidebarOpen);
+                mainContent.classList.toggle('sidebar-collapsed', !sidebarOpen);
+                
+                // Toggle user profile display
+                const sidebarUserProfile = document.getElementById('sidebarUserProfile');
+                const sidebarUserProfileCollapsed = document.getElementById('sidebarUserProfileCollapsed');
+                
+                if (sidebarOpen) {
+                    sidebarUserProfile.classList.remove('hidden');
+                    sidebarUserProfileCollapsed.classList.add('hidden');
+                } else {
+                    sidebarUserProfile.classList.add('hidden');
+                    sidebarUserProfileCollapsed.classList.remove('hidden');
+                }
+            }
+        }
+
+        // Toggle dark mode
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            dashboardContainer.classList.toggle('dark-mode', darkMode);
+            darkModeToggle.querySelector('i').className = darkMode ? 'fas fa-sun' : 'fas fa-moon';
+            localStorage.setItem('darkMode', darkMode);
+        }
+
+        // Check screen size
+        function checkScreenSize() {
+            const width = window.innerWidth;
+            isMobile = width < 768;
+            
+            sidebar.classList.toggle('mobile', isMobile);
+            mainContent.classList.toggle('mobile', isMobile);
+            
+            if (isMobile) {
+                sidebarOpen = false;
+                sidebar.classList.remove('mobile-open');
+                mainContent.classList.remove('sidebar-open');
+            } else {
+                sidebarOpen = true;
+                sidebar.classList.remove('collapsed');
+                mainContent.classList.remove('sidebar-collapsed');
+                
+                const sidebarUserProfile = document.getElementById('sidebarUserProfile');
+                const sidebarUserProfileCollapsed = document.getElementById('sidebarUserProfileCollapsed');
+                sidebarUserProfile.classList.remove('hidden');
+                sidebarUserProfileCollapsed.classList.add('hidden');
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Menu toggle
+            menuToggle.addEventListener('click', toggleSidebar);
+
+            // Dark mode toggle
+            darkModeToggle.addEventListener('click', toggleDarkMode);
+
+            // View all transactions
+            document.getElementById('viewAllTransactions').addEventListener('click', (e) => {
+                e.preventDefault();
+                window.location.href = '/loan-history';
+            });
+
+            // Notification toggle
+            document.getElementById('notificationsToggle').addEventListener('click', (e) => {
+                e.stopPropagation();
+                notificationDropdown.classList.toggle('hidden');
+                profileDropdown.classList.add('hidden');
+            });
+
+            // Mark all as read
+            document.getElementById('markAllRead').addEventListener('click', (e) => {
+                e.stopPropagation();
+                markAllNotificationsAsRead();
+            });
+
+            // Profile toggle
+            document.getElementById('userAvatarNavbar').addEventListener('click', (e) => {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('hidden');
+                notificationDropdown.classList.add('hidden');
+            });
+
+            // Profile settings
+            document.getElementById('profileSettings').addEventListener('click', () => {
+                window.location.href = '/user-profile';
+                profileDropdown.classList.add('hidden');
+            });
+
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                window.location.href = "/logout";
+            });
+
+            document.getElementById('sidebarLogout').addEventListener('click', () => {
+                window.location.href = "/logout";
+            });
+
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', () => {
+                notificationDropdown.classList.add('hidden');
+                profileDropdown.classList.add('hidden');
+            });
+
+            // Prevent dropdowns from closing when clicking inside them
+            [notificationDropdown, profileDropdown].forEach(dropdown => {
+                dropdown.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                });
+            });
+
+            // Window resize
+            window.addEventListener('resize', checkScreenSize);
+
+            // Refresh data every 30 seconds
+            setInterval(loadDashboardData, 30000);
+            setInterval(loadNotifications, 30000);
+        }
+
+        // Load saved dark mode preference
+        function loadDarkModePreference() {
+            const savedDarkMode = localStorage.getItem('darkMode');
+            if (savedDarkMode === 'true') {
+                darkMode = true;
+                dashboardContainer.classList.add('dark-mode');
+                darkModeToggle.querySelector('i').className = 'fas fa-sun';
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDarkModePreference();
+            init();
+        });
+    </script>
+</body>
+</html>

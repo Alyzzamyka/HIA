@@ -1,0 +1,911 @@
+<!-- CHATBOT ONLY - NO HTML, HEAD, BODY TAGS -->
+<style>
+    /* CHATBOT CSS ONLY */
+    .chatbot-container-custom {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        z-index: 1002;
+    }
+
+    .chatbot-button-custom {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #8B0000 0%, #5a0000 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        transition: all 0.3s ease;
+        position: relative;
+        color: white;
+        font-size: 1.5rem;
+    }
+
+    .chatbot-button-custom:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    .chatbot-button-custom.active {
+        background: linear-gradient(135deg, #5a0000 0%, #D4AF37 100%);
+    }
+
+    .chat-notification-custom {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        background: #ff4444;
+        color: white;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        font-size: 0.7rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+    }
+
+    .chat-window-custom {
+        position: absolute;
+        bottom: 70px;
+        right: 0;
+        width: 380px;
+        height: 550px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+    }
+
+    .chat-header-custom {
+        background: linear-gradient(135deg, #8B0000 0%, #5a0000 100%);
+        color: white;
+        padding: 1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .chat-title-custom {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .bot-avatar-custom {
+        width: 40px;
+        height: 40px;
+        background: #D4AF37;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        color: #5a0000;
+    }
+
+    .bot-info-custom {
+        flex: 1;
+    }
+
+    .bot-name-custom {
+        font-weight: 600;
+        font-size: 1rem;
+    }
+
+    .bot-status-custom {
+        font-size: 0.75rem;
+        opacity: 0.9;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .status-dot-custom {
+        width: 8px;
+        height: 8px;
+        background: #4ade80;
+        border-radius: 50%;
+        animation: pulse-custom 2s infinite;
+    }
+
+    @keyframes pulse-custom {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.5; }
+    }
+
+    .chat-actions-custom {
+        display: flex;
+        gap: 0.25rem;
+    }
+
+    .header-btn-custom {
+        background: rgba(255, 255, 255, 0.1);
+        border: none;
+        color: white;
+        padding: 0.5rem;
+        border-radius: 4px;
+        cursor: pointer;
+        transition: background 0.3s ease;
+        font-size: 0.9rem;
+    }
+
+    .header-btn-custom:hover {
+        background: rgba(255, 255, 255, 0.2);
+    }
+
+    .chat-messages-custom {
+        flex: 1;
+        padding: 1rem;
+        overflow-y: auto;
+        background: #fdf6e3;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+    }
+
+    .message-custom {
+        display: flex;
+        gap: 0.75rem;
+        max-width: 85%;
+        animation: messageSlide-custom 0.3s ease-out;
+    }
+
+    @keyframes messageSlide-custom {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .message-user-custom {
+        margin-left: auto;
+        flex-direction: row-reverse;
+    }
+
+    .message-bot-custom {
+        margin-right: auto;
+    }
+
+    .message-avatar-custom {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.9rem;
+        flex-shrink: 0;
+        margin-top: 0.25rem;
+    }
+
+    .message-user-custom .message-avatar-custom {
+        background: #8B0000;
+        color: white;
+    }
+
+    .message-bot-custom .message-avatar-custom {
+        background: #e2e8f0;
+        color: #718096;
+    }
+
+    .message-content-custom {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+        max-width: 100%;
+    }
+
+    .message-user-custom .message-content-custom {
+        align-items: flex-end;
+    }
+
+    .message-text-custom {
+        padding: 0.75rem 1rem;
+        border-radius: 18px;
+        font-size: 0.9rem;
+        line-height: 1.4;
+        word-wrap: break-word;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .message-user-custom .message-text-custom {
+        background: #8B0000;
+        color: white;
+        border-bottom-right-radius: 4px;
+    }
+
+    .message-bot-custom .message-text-custom {
+        background: white;
+        color: #2d3748;
+        border: 1px solid #e2e8f0;
+        border-bottom-left-radius: 4px;
+    }
+
+    .welcome-message-custom .message-text-custom {
+        background: linear-gradient(135deg, #8B0000, #D4AF37);
+        color: white;
+        border-radius: 12px;
+        padding: 1rem;
+    }
+
+    .message-time-custom {
+        font-size: 0.7rem;
+        color: #718096;
+        padding: 0 0.5rem;
+    }
+
+    .typing-indicator-custom {
+        display: flex;
+        gap: 4px;
+        padding: 0.75rem 1rem;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 18px;
+        border-bottom-left-radius: 4px;
+    }
+
+    .typing-indicator-custom span {
+        width: 6px;
+        height: 6px;
+        background: #718096;
+        border-radius: 50%;
+        animation: typing-custom 1.4s infinite ease-in-out;
+    }
+
+    .typing-indicator-custom span:nth-child(1) { animation-delay: -0.32s; }
+    .typing-indicator-custom span:nth-child(2) { animation-delay: -0.16s; }
+
+    @keyframes typing-custom {
+        0%, 80%, 100% { transform: scale(0); }
+        40% { transform: scale(1); }
+    }
+
+    .quick-actions-custom {
+        padding: 0.75rem 1rem;
+        background: white;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .quick-actions-title-custom {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #718096;
+        margin-bottom: 0.5rem;
+    }
+
+    .quick-actions-grid-custom {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.5rem;
+    }
+
+    .quick-action-btn-custom {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0.5rem 0.75rem;
+        font-size: 0.75rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        color: #2d3748;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-align: left;
+        line-height: 1.2;
+    }
+
+    .quick-action-btn-custom:hover {
+        background: #e2e8f0;
+        border-color: #8B0000;
+        color: #8B0000;
+    }
+
+    .chat-input-custom {
+        padding: 1rem;
+        border-top: 1px solid #e2e8f0;
+        display: flex;
+        gap: 0.5rem;
+        background: white;
+        position: relative;
+    }
+
+    .input-wrapper-custom {
+        flex: 1;
+        position: relative;
+    }
+
+    .input-wrapper-custom input {
+        width: 100%;
+        padding: 0.75rem 2.5rem 0.75rem 1rem;
+        border: 1px solid #e2e8f0;
+        border-radius: 20px;
+        outline: none;
+        font-size: 0.9rem;
+        background: #ffffff;
+        color: #2d3748;
+        transition: border-color 0.3s ease;
+    }
+
+    .input-wrapper-custom input:focus {
+        border-color: #8B0000;
+        background: white;
+    }
+
+    .input-wrapper-custom input:disabled {
+        background: #ffffff;
+        opacity: 0.6;
+    }
+
+    .emoji-btn-custom {
+        position: absolute;
+        right: 0.5rem;
+        top: 50%;
+        transform: translateY(-50%);
+        background: none;
+        border: none;
+        color: #718096;
+        cursor: pointer;
+        font-size: 1rem;
+        padding: 0.25rem;
+        border-radius: 4px;
+        transition: color 0.3s ease;
+    }
+
+    .emoji-btn-custom:hover {
+        color: #8B0000;
+    }
+
+    .send-btn-custom {
+        background: #8B0000;
+        color: white;
+        border: none;
+        padding: 0.75rem;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: background 0.3s ease;
+        width: 45px;
+        height: 45px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .send-btn-custom:hover:not(:disabled) {
+        background: #b22222;
+    }
+
+    .send-btn-custom:disabled {
+        background: #e2e8f0;
+        cursor: not-allowed;
+        color: #718096;
+    }
+
+    .emoji-picker-custom {
+        position: absolute;
+        bottom: 100%;
+        left: 1rem;
+        right: 1rem;
+        background: white;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        padding: 0.75rem;
+        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.1);
+        z-index: 1001;
+    }
+
+    .emoji-category-custom {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .emoji-custom {
+        font-size: 1.2rem;
+        cursor: pointer;
+        padding: 0.25rem;
+        border-radius: 4px;
+        transition: background 0.3s ease;
+    }
+
+    .emoji-custom:hover {
+        background: #ffffff;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 480px) {
+        .chatbot-container-custom {
+            bottom: 1rem;
+            right: 1rem;
+        }
+        
+        .chat-window-custom {
+            width: calc(100vw - 2rem);
+            height: 70vh;
+            right: -1rem;
+        }
+
+        .quick-actions-grid-custom {
+            grid-template-columns: 1fr;
+        }
+
+        .message-custom {
+            max-width: 90%;
+        }
+
+        .chatbot-button-custom {
+            width: 55px;
+            height: 55px;
+            font-size: 1.3rem;
+        }
+
+        .chat-window-custom {
+            height: 65vh;
+        }
+    }
+
+    /* Scrollbar Styling */
+    .chat-messages-custom::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .chat-messages-custom::-webkit-scrollbar-track {
+        background: #ffffff;
+    }
+
+    .chat-messages-custom::-webkit-scrollbar-thumb {
+        background: #e2e8f0;
+        border-radius: 3px;
+    }
+
+    .chat-messages-custom::-webkit-scrollbar-thumb:hover {
+        background: #718096;
+    }
+</style>
+
+<!-- Chatbot HTML Structure -->
+<div class="chatbot-container-custom" id="chatbotContainerCustom">
+    <!-- Chatbot Button -->
+    <div class="chatbot-button-custom" id="chatbotButtonCustom">
+        <i class="fas fa-comments"></i>
+        <span class="chat-notification-custom" id="chatNotificationCustom" style="display: none;">0</span>
+    </div>
+
+    <!-- Chat Window -->
+    <div class="chat-window-custom" id="chatWindowCustom" style="display: none;">
+        <div class="chat-header-custom">
+            <div class="chat-title-custom">
+                <div class="bot-avatar-custom">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="bot-info-custom">
+                    <div class="bot-name-custom">HIAns Support</div>
+                    <div class="bot-status-custom">
+                        <span class="status-dot-custom"></span>
+                        Online
+                    </div>
+                </div>
+            </div>
+            <div class="chat-actions-custom">
+                <button class="header-btn-custom" id="toggleSoundCustom" title="Mute sound">
+                    <i class="fas fa-volume-up"></i>
+                </button>
+                <button class="header-btn-custom" id="clearChatCustom" title="Clear chat">
+                    <i class="fas fa-trash"></i>
+                </button>
+                <button class="header-btn-custom close-btn-custom" id="closeChatCustom" title="Close chat">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="chat-messages-custom" id="messagesContainerCustom">
+            <!-- Welcome Message -->
+            <div class="message-custom message-bot-custom welcome-message-custom">
+                <div class="message-avatar-custom">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="message-content-custom">
+                    <div class="message-text-custom">
+                        <strong>Hello! I'm HIAns Support Bot 🤖</strong>
+                        <br>
+                        I'm here to help you with loans, savings, withdrawals, and any questions about your account. How can I assist you today?
+                    </div>
+                    <div class="message-time-custom" id="welcomeTimeCustom"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="quick-actions-custom" id="quickActionsCustom">
+            <div class="quick-actions-title-custom">Quick Questions</div>
+            <div class="quick-actions-grid-custom">
+                <button class="quick-action-btn-custom" data-action="loan_apply">
+                    <i class="fas fa-hand-holding-usd"></i>
+                    Apply for Loan
+                </button>
+                <button class="quick-action-btn-custom" data-action="loan_balance">
+                    <i class="fas fa-file-invoice-dollar"></i>
+                    Check Loan Balance
+                </button>
+                <button class="quick-action-btn-custom" data-action="savings_info">
+                    <i class="fas fa-piggy-bank"></i>
+                    Savings Info
+                </button>
+                <button class="quick-action-btn-custom" data-action="withdraw_info">
+                    <i class="fas fa-money-bill-wave"></i>
+                    Withdraw Funds
+                </button>
+                <button class="quick-action-btn-custom" data-action="contact_admin">
+                    <i class="fas fa-headset"></i>
+                    Contact Admin
+                </button>
+                <button class="quick-action-btn-custom" data-action="account_help">
+                    <i class="fas fa-question-circle"></i>
+                    Account Issues
+                </button>
+            </div>
+        </div>
+        
+        <!-- Chat Input -->
+        <div class="chat-input-custom">
+            <div class="input-wrapper-custom">
+                <input 
+                    id="messageInputCustom"
+                    placeholder="Type your message here..."
+                    type="text"
+                >
+                <button class="emoji-btn-custom" id="emojiButtonCustom" title="Emoji">
+                    <i class="fas fa-smile"></i>
+                </button>
+            </div>
+            <button id="sendButtonCustom" class="send-btn-custom">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+
+        <!-- Emoji Picker -->
+        <div class="emoji-picker-custom" id="emojiPickerCustom" style="display: none;">
+            <div class="emoji-category-custom">
+                <span class="emoji-custom">😊</span>
+                <span class="emoji-custom">👍</span>
+                <span class="emoji-custom">❤️</span>
+                <span class="emoji-custom">🎉</span>
+                <span class="emoji-custom">💰</span>
+                <span class="emoji-custom">🏦</span>
+                <span class="emoji-custom">📈</span>
+                <span class="emoji-custom">💳</span>
+                <span class="emoji-custom">📝</span>
+                <span class="emoji-custom">✅</span>
+                <span class="emoji-custom">❓</span>
+                <span class="emoji-custom">⚠️</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Chatbot JavaScript Only - USING TRAINED MODEL ONLY
+    (function() {
+        // State variables
+        let isChatOpen = false;
+        let isBotTyping = false;
+        let unreadMessages = 0;
+        let soundEnabled = true;
+        let showEmojiPicker = false;
+        let showQuickActions = true;
+        let messages = [];
+
+        // DOM elements
+        const chatbotButtonCustom = document.getElementById('chatbotButtonCustom');
+        const chatNotificationCustom = document.getElementById('chatNotificationCustom');
+        const chatWindowCustom = document.getElementById('chatWindowCustom');
+        const messagesContainerCustom = document.getElementById('messagesContainerCustom');
+        const messageInputCustom = document.getElementById('messageInputCustom');
+        const sendButtonCustom = document.getElementById('sendButtonCustom');
+        const emojiButtonCustom = document.getElementById('emojiButtonCustom');
+        const emojiPickerCustom = document.getElementById('emojiPickerCustom');
+        const toggleSoundCustom = document.getElementById('toggleSoundCustom');
+        const clearChatCustom = document.getElementById('clearChatCustom');
+        const closeChatCustom = document.getElementById('closeChatCustom');
+        const quickActionsCustom = document.getElementById('quickActionsCustom');
+        const welcomeTimeCustom = document.getElementById('welcomeTimeCustom');
+
+        // Initialize
+        function initChatbot() {
+            // Set welcome message time
+            welcomeTimeCustom.textContent = getCurrentTime();
+            
+            // Add event listeners
+            chatbotButtonCustom.addEventListener('click', toggleChat);
+            sendButtonCustom.addEventListener('click', sendMessage);
+            messageInputCustom.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            emojiButtonCustom.addEventListener('click', toggleEmojiPicker);
+            toggleSoundCustom.addEventListener('click', toggleSoundFunction);
+            clearChatCustom.addEventListener('click', clearChatFunction);
+            closeChatCustom.addEventListener('click', toggleChat);
+
+            // Add emoji picker event listeners
+            const emojis = emojiPickerCustom.querySelectorAll('.emoji-custom');
+            emojis.forEach(emoji => {
+                emoji.addEventListener('click', () => {
+                    addEmoji(emoji.textContent);
+                });
+            });
+
+            // Add quick action event listeners
+            const quickActionBtns = document.querySelectorAll('.quick-action-btn-custom');
+            quickActionBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    sendQuickAction(btn.getAttribute('data-action'));
+                });
+            });
+        }
+
+        // Toggle chat window
+        function toggleChat() {
+            isChatOpen = !isChatOpen;
+            
+            if (isChatOpen) {
+                chatWindowCustom.style.display = 'flex';
+                chatbotButtonCustom.classList.add('active');
+                unreadMessages = 0;
+                updateChatNotification();
+                scrollToBottom();
+                messageInputCustom.focus();
+            } else {
+                chatWindowCustom.style.display = 'none';
+                chatbotButtonCustom.classList.remove('active');
+            }
+        }
+
+        // Toggle sound
+        function toggleSoundFunction() {
+            soundEnabled = !soundEnabled;
+            const icon = toggleSoundCustom.querySelector('i');
+            if (soundEnabled) {
+                icon.className = 'fas fa-volume-up';
+                toggleSoundCustom.setAttribute('title', 'Mute sound');
+            } else {
+                icon.className = 'fas fa-volume-mute';
+                toggleSoundCustom.setAttribute('title', 'Unmute sound');
+            }
+        }
+
+        // Toggle emoji picker
+        function toggleEmojiPicker() {
+            showEmojiPicker = !showEmojiPicker;
+            emojiPickerCustom.style.display = showEmojiPicker ? 'block' : 'none';
+        }
+
+        // Add emoji to input
+        function addEmoji(emoji) {
+            messageInputCustom.value += emoji;
+            showEmojiPicker = false;
+            emojiPickerCustom.style.display = 'none';
+            messageInputCustom.focus();
+        }
+
+        // Clear chat
+        function clearChatFunction() {
+            if (confirm('Are you sure you want to clear the chat history?')) {
+                messages = [];
+                // Remove all messages except the welcome message
+                const messageElements = messagesContainerCustom.querySelectorAll('.message-custom:not(.welcome-message-custom)');
+                messageElements.forEach(el => el.remove());
+                showQuickActions = true;
+                quickActionsCustom.style.display = 'block';
+            }
+        }
+
+        // Send message - USING TRAINED MODEL ONLY
+        async function sendMessage() {
+            const messageText = messageInputCustom.value.trim();
+            if (!messageText || isBotTyping) return;
+
+            // Add user message
+            addMessage('user', messageText);
+            messageInputCustom.value = '';
+            showQuickActions = false;
+            quickActionsCustom.style.display = 'none';
+            isBotTyping = true;
+
+            scrollToBottom();
+
+            try {
+                // Get response from trained model ONLY
+                const response = await getBotResponse(messageText);
+                addMessage('bot', response);
+                isBotTyping = false;
+                showQuickActions = messages.length <= 2;
+                if (showQuickActions) {
+                    quickActionsCustom.style.display = 'block';
+                }
+                scrollToBottom();
+
+                if (!isChatOpen) {
+                    unreadMessages++;
+                    updateChatNotification();
+                }
+
+                // Play sound if enabled
+                if (soundEnabled) {
+                    playNotificationSound();
+                }
+            } catch (error) {
+                console.error('Error sending message:', error);
+                addMessage('bot', "I'm sorry, I'm having trouble responding right now. Please try again later.");
+                isBotTyping = false;
+            }
+        }
+
+        // Send quick action - USING TRAINED MODEL ONLY
+        async function sendQuickAction(action) {
+            let message = '';
+            switch (action) {
+                case 'loan_apply':
+                    message = 'How do I apply for a loan? What are the requirements?';
+                    break;
+                case 'loan_balance':
+                    message = 'What is my current loan balance and payment schedule?';
+                    break;
+                case 'savings_info':
+                    message = 'Can you tell me about my savings account and interest rates?';
+                    break;
+                case 'withdraw_info':
+                    message = 'How can I withdraw funds from my savings?';
+                    break;
+                case 'contact_admin':
+                    message = 'I need to contact an administrator for urgent matters';
+                    break;
+                case 'account_help':
+                    message = 'I\'m having issues with my account access';
+                    break;
+            }
+            
+            // Add user message
+            addMessage('user', message);
+            showQuickActions = false;
+            quickActionsCustom.style.display = 'none';
+            isBotTyping = true;
+            scrollToBottom();
+
+            try {
+                // Get response from trained model ONLY
+                const response = await getBotResponse(message);
+                addMessage('bot', response);
+                isBotTyping = false;
+                showQuickActions = messages.length <= 2;
+                if (showQuickActions) {
+                    quickActionsCustom.style.display = 'block';
+                }
+                scrollToBottom();
+
+                if (!isChatOpen) {
+                    unreadMessages++;
+                    updateChatNotification();
+                }
+
+                if (soundEnabled) {
+                    playNotificationSound();
+                }
+            } catch (error) {
+                console.error('Quick action error:', error);
+                addMessage('bot', "I'm sorry, I couldn't process that action. Please try again.");
+                isBotTyping = false;
+            }
+        }
+
+        // Add message to chat
+        function addMessage(type, text) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message-custom message-${type}-custom`;
+            
+            if (type === 'bot') {
+                messageDiv.innerHTML = `
+                    <div class="message-avatar-custom">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <div class="message-content-custom">
+                        <div class="message-text-custom">${text}</div>
+                        <div class="message-time-custom">${getCurrentTime()}</div>
+                    </div>
+                `;
+            } else {
+                messageDiv.innerHTML = `
+                    <div class="message-content-custom">
+                        <div class="message-text-custom">${text}</div>
+                        <div class="message-time-custom">${getCurrentTime()}</div>
+                    </div>
+                    <div class="message-avatar-custom">
+                        <i class="fas fa-user"></i>
+                    </div>
+                `;
+            }
+            
+            messagesContainerCustom.appendChild(messageDiv);
+            messages.push({ type, text, time: getCurrentTime() });
+        }
+
+        // Get bot response FROM TRAINED MODEL ONLY
+        async function getBotResponse(userMessage) {
+            try {
+                const response = await fetch('/api/chatbot/message', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        message: userMessage
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (data.success) {
+                    return data.response;
+                } else {
+                    return "I'm sorry, I'm having trouble responding right now. Please try again later.";
+                }
+            } catch (error) {
+                console.error('Chatbot API error:', error);
+                return "I'm sorry, I'm currently unavailable. Please try again later.";
+            }
+        }
+
+        // Play notification sound
+        function playNotificationSound() {
+            // In a real app, you would play a sound here
+        }
+
+        // Get current time
+        function getCurrentTime() {
+            const now = new Date();
+            return now.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit',
+                hour12: true 
+            });
+        }
+
+        // Scroll to bottom
+        function scrollToBottom() {
+            setTimeout(() => {
+                if (messagesContainerCustom) {
+                    messagesContainerCustom.scrollTop = messagesContainerCustom.scrollHeight;
+                }
+            }, 100);
+        }
+
+        // Update chat notification
+        function updateChatNotification() {
+            if (unreadMessages > 0) {
+                chatNotificationCustom.textContent = unreadMessages;
+                chatNotificationCustom.style.display = 'flex';
+            } else {
+                chatNotificationCustom.style.display = 'none';
+            }
+        }
+
+        // Initialize the chatbot
+        document.addEventListener('DOMContentLoaded', initChatbot);
+    })();
+</script>

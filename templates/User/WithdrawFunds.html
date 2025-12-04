@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Withdraw Funds</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+        /* RESET MARGINS AND PADDING - ADD THIS FIRST */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden; /* PREVENT HORIZONTAL SCROLL */
+            width: 100%;
+            background: #fdf6e3; /* Default light mode background */
+        }
+
+        /* CSS VARIABLES FOR CONSISTENT THEMING */
+        .withdraw-funds {
+            --maroon-primary: #8B0000;
+            --maroon-dark: #5a0000;
+            --maroon-light: #a52a2a;
+            --maroon-button-bg: #8B0000;
+            --maroon-button-hover: #b22222;
+            --maroon-text: #8B0000;
+            --maroon-border: #8B0000;
+            --maroon-badge: #8B0000;
+            
+            --green-primary: #22543d;
+            --green-light: #38a169;
+            --green-bg: #c6f6d5;
+            --green-text: #22543d;
+            
+            --bg-primary: #fdf6e3;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #2d3748;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --border-color: #e2e8f0;
+        }
+
+        .withdraw-funds.dark-mode {
+            --maroon-primary: #D4AF37;
+            --maroon-dark: #c53030;
+            --maroon-light: #fc8181;
+            --maroon-button-bg: #e53e3e;
+            --maroon-button-hover: #c53030;
+            --maroon-text: #e53e3e;
+            --maroon-border: #e53e3e;
+            --maroon-badge: #e53e3e;
+            
+            --green-primary: #68d391;
+            --green-light: #9ae6b4;
+            --green-bg: #22543d;
+            --green-text: #68d391;
+            
+            --bg-primary: #1a202c;
+            --bg-secondary: #2d3748;
+            --bg-card: #2d3748;
+            --text-primary: #f7fafc;
+            --text-secondary: #e2e8f0;
+            --text-muted: #a0aec0;
+            --border-color: #4a5568;
+        }
+
+        .withdraw-funds {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            background: var(--bg-primary);
+            min-height: 100vh;
+            padding: 1rem;
+            width: 100%;
+            margin: 0;
+        }
+
+        /* REST OF YOUR EXISTING CSS STYLES REMAIN THE SAME */
+        .page-header {
+            margin-bottom: 1rem;
+        }
+
+        .page-header h3 {
+            color: var(--text-primary);
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .page-header h3 i {
+            color: var(--maroon-primary);
+        }
+
+        /* Withdrawal Overview */
+        .withdrawal-overview {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            width: 100%;
+        }
+
+        .balance-card {
+            text-align: center;
+        }
+
+        .balance-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 1rem;
+        }
+
+        .balance-info {
+            flex: 1;
+        }
+
+        .balance-label {
+            font-size: 1rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            margin-bottom: 0.5rem;
+        }
+
+        .balance-amount {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .balance-note {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .balance-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-icon:hover {
+            background: var(--border-color);
+        }
+
+        .balance-progress {
+            margin-top: 1rem;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: var(--border-color);
+            border-radius: 3px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--maroon-primary), #d4af37);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+        }
+
+        /* Withdrawal Form */
+        .withdrawal-form {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            width: 100%;
+        }
+
+        .form-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0;
+            background: transparent;
+            border: none;
+        }
+
+        .section-title i {
+            color: var(--maroon-primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-label i {
+            color: var(--maroon-primary);
+            width: 16px;
+        }
+
+        .sub-label {
+            font-weight: 500;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .form-control {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: border-color 0.3s ease;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            width: 100%;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--maroon-primary);
+            box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.1);
+        }
+
+        .withdraw-funds.dark-mode .form-control:focus {
+            box-shadow: 0 0 0 2px rgba(229, 62, 62, 0.2);
+        }
+
+        .amount-input-wrapper {
+            position: relative;
+            width: 100%;
+        }
+
+        .currency-symbol {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .amount-input-wrapper .form-control {
+            padding-left: 2rem;
+        }
+
+        .amount-suggestions {
+            display: flex;
+            gap: 0.5rem;
+            margin: 0.75rem 0;
+            flex-wrap: wrap;
+        }
+
+        .amount-suggestion {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .amount-suggestion:hover {
+            border-color: var(--maroon-primary);
+            color: var(--maroon-text);
+        }
+
+        .amount-suggestion.active {
+            background: var(--maroon-primary);
+            border-color: var(--maroon-primary);
+            color: white;
+        }
+
+        .amount-suggestion:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .amount-suggestion:disabled:hover {
+            border-color: var(--border-color);
+            color: var(--text-primary);
+            background: var(--bg-secondary);
+        }
+
+        .form-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .form-error {
+            font-size: 0.8rem;
+            color: var(--maroon-text);
+            margin-top: 0.25rem;
+            font-weight: 500;
+        }
+
+        .char-counter {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: right;
+            margin-top: 0.25rem;
+        }
+
+        /* Method Options */
+        .method-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .method-option {
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .method-option:hover {
+            border-color: var(--maroon-primary);
+        }
+
+        .method-option.active {
+            border-color: var(--maroon-primary);
+            background: rgba(139, 0, 0, 0.05);
+        }
+
+        .withdraw-funds.dark-mode .method-option.active {
+            background: rgba(229, 62, 62, 0.1);
+        }
+
+        .method-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--maroon-primary);
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .method-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            background: white;
+            padding: 4px;
+        }
+
+        .withdraw-funds.dark-mode .method-logo {
+            background: #f7fafc;
+        }
+
+        .logo-img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        .method-info {
+            flex: 1;
+        }
+
+        .method-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .method-desc {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .method-fee {
+            color: var(--green-text);
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Bank Details Grid */
+        .bank-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            width: 100%;
+        }
+
+        /* E-Wallet Details Grid */
+        .ewallet-details-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            background: var(--bg-secondary);
+            padding: 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+            width: 100%;
+        }
+
+        .phone-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            width: 100%;
+        }
+
+        .country-code {
+            position: absolute;
+            left: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            z-index: 1;
+        }
+
+        .phone-input-wrapper .form-control {
+            padding-left: 3rem;
+        }
+
+        /* Summary Section */
+        .summary-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .summary-card {
+            background: var(--bg-secondary);
+            padding: 1.25rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            width: 100%;
+        }
+
+        .summary-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .summary-item:last-child {
+            border-bottom: none;
+        }
+
+        .summary-item.total {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 1rem;
+            border-top: 2px solid var(--border-color);
+            margin-top: 0.5rem;
+            padding-top: 1rem;
+        }
+
+        /* Security Section */
+        .security-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .security-card {
+            background: var(--bg-secondary);
+            padding: 1.25rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            width: 100%;
+        }
+
+        .security-item {
+            margin-bottom: 1rem;
+        }
+
+        .security-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .security-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .security-label i {
+            color: var(--maroon-primary);
+        }
+
+        .security-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+
+        .agreement-checkbox {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .agreement-checkbox input {
+            display: none;
+        }
+
+        .checkmark {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .agreement-checkbox input:checked + .checkmark {
+            background: var(--maroon-primary);
+            border-color: var(--maroon-primary);
+        }
+
+        .agreement-checkbox input:checked + .checkmark::after {
+            content: '✓';
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            gap: 1rem;
+            justify-content: flex-end;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-primary {
+            background: var(--maroon-button-bg);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--maroon-button-hover);
+        }
+
+        .btn-primary:disabled {
+            background: var(--border-color);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            background: var(--bg-card);
+            color: var(--maroon-text);
+            border: 1px solid var(--maroon-border);
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-outline:hover {
+            background: var(--maroon-button-bg);
+            color: white;
+            border-color: var(--maroon-button-bg);
+        }
+
+        /* Recent Withdrawals */
+        .recent-withdrawals {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+            width: 100%;
+        }
+
+        .badge {
+            background: var(--maroon-badge);
+            color: white;
+            padding: 0.25rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .withdrawals-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .withdrawal-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease;
+        }
+
+        .withdrawal-item:hover {
+            transform: translateX(5px);
+        }
+
+        .withdrawal-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--maroon-primary);
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .withdrawal-logo {
+            width: 40px;
+            height: 40px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            overflow: hidden;
+            background: white;
+            padding: 4px;
+        }
+
+        .withdraw-funds.dark-mode .withdrawal-logo {
+            background: #f7fafc;
+        }
+
+        .withdrawal-details {
+            flex: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .withdrawal-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .withdrawal-amount {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+        }
+
+        .withdrawal-method {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        .withdrawal-meta {
+            text-align: right;
+        }
+
+        .withdrawal-date {
+            color: var(--text-muted);
+            font-size: 0.8rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .withdrawal-ref {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            font-family: 'Courier New', monospace;
+        }
+
+        .withdrawal-status {
+            padding: 0.35rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: capitalize;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            min-width: 80px;
+            justify-content: center;
+        }
+
+        .withdrawal-status.completed {
+            background: var(--green-bg);
+            color: var(--green-text);
+            border: 1px solid var(--green-light);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--maroon-primary);
+            opacity: 0.7;
+        }
+
+        .empty-text {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .empty-subtext {
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Loading State */
+        .loading-state {
+            text-align: center;
+            padding: 3rem 2rem;
+            color: var(--text-muted);
+        }
+
+        .loading-spinner {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            color: var(--maroon-primary);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .balance-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+
+            .method-options {
+                grid-template-columns: 1fr;
+            }
+
+            .bank-details-grid,
+            .ewallet-details-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .withdrawal-details {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+
+            .withdrawal-meta {
+                text-align: left;
+            }
+
+            .form-actions {
+                flex-direction: column;
+            }
+
+            .btn-primary, .btn-outline {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .amount-suggestions {
+                justify-content: center;
+            }
+
+            .withdrawal-overview,
+            .withdrawal-form,
+            .recent-withdrawals {
+                padding: 1.25rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .withdrawal-form {
+                padding: 1rem;
+            }
+
+            .recent-withdrawals {
+                padding: 1rem;
+            }
+
+            .balance-amount {
+                font-size: 2rem;
+            }
+
+            .withdrawal-item {
+                flex-direction: column;
+                text-align: center;
+                gap: 0.75rem;
+            }
+
+            .withdrawal-details {
+                align-items: center;
+            }
+
+            .withdrawal-meta {
+                text-align: center;
+            }
+
+            .page-header h3 {
+                font-size: 1.2rem;
+            }
+
+            .section-title {
+                font-size: 1rem;
+            }
+
+            .method-option {
+                padding: 0.75rem;
+            }
+
+            .method-icon,
+            .method-logo {
+                width: 35px;
+                height: 35px;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .balance-amount {
+                font-size: 1.75rem;
+            }
+
+            .amount-suggestions {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .amount-suggestion {
+                width: 100%;
+                text-align: center;
+            }
+
+            .withdrawal-item {
+                padding: 0.75rem;
+            }
+
+            .withdrawal-amount {
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+     {% include "User/Navbar.html" %}
+    {% raw %}
+    <div id="app">
+        <div class="withdraw-funds">
+            <div class="page-header">
+                <h3><i class="fas fa-money-bill-wave"></i> Withdraw Funds</h3>
+            </div>
+
+            <!-- Loading State -->
+            <div class="loading-state" v-if="loading">
+                <div class="loading-spinner">
+                    <i class="fas fa-spinner"></i>
+                </div>
+                <div class="empty-text">Loading Account Information</div>
+                <div class="empty-subtext">Please wait while we fetch your savings data</div>
+            </div>
+
+            <!-- Withdrawal Overview -->
+            <div class="withdrawal-overview" v-if="!loading">
+                <div class="balance-card">
+                    <div class="balance-header">
+                        <div class="balance-info">
+                            <div class="balance-label">Available Balance</div>
+                            <div class="balance-amount">{{ formatMoney(savingsBalance) }}</div>
+                            <div class="balance-note">
+                                <i class="fas fa-info-circle"></i>
+                                Minimum withdrawal: ₱500
+                            </div>
+                        </div>
+                        <div class="balance-actions">
+                            <button class="btn-icon" @click="loadSavingsData" title="Refresh Balance">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="balance-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" :style="progressStyle"></div>
+                        </div>
+                        <div class="progress-text">{{ progressText }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Withdrawal Form -->
+            <div class="withdrawal-form" v-if="!loading">
+                <div class="form-section">
+                    <h4 class="section-title">
+                        <i class="fas fa-credit-card"></i> Withdrawal Details
+                    </h4>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-money-bill"></i> Withdrawal Amount (PHP) *
+                            </label>
+                            <div class="amount-input-wrapper">
+                                <span class="currency-symbol">₱</span>
+                                <input 
+                                    type="number" 
+                                    v-model="withdrawal.amount"
+                                    class="form-control"
+                                    placeholder="Enter amount"
+                                    min="500"
+                                    required
+                                    @input="validateAmount"
+                                >
+                            </div>
+                            <div class="amount-suggestions">
+                                <button 
+                                    v-for="suggestion in amountSuggestions" 
+                                    :key="suggestion"
+                                    class="amount-suggestion"
+                                    @click="setAmount(suggestion)"
+                                    :class="{ active: withdrawal.amount === suggestion }"
+                                    :disabled="suggestion > savingsBalance"
+                                >
+                                    {{ formatMoney(suggestion) }}
+                                </button>
+                            </div>
+                            <div class="form-hint">Enter amount between ₱500 - {{ formatMoney(savingsBalance) }}</div>
+                            <div class="form-error" v-if="amountError">{{ amountError }}</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-truck"></i> Withdrawal Method *
+                            </label>
+                            <div class="method-options">
+                                <div 
+                                    v-for="method in withdrawalMethods" 
+                                    :key="method.id"
+                                    class="method-option"
+                                    :class="{ active: withdrawal.method === method.id }"
+                                    @click="selectMethod(method.id)"
+                                >
+                                    <div class="method-icon" v-if="method.id !== 'gcash' && method.id !== 'maya'">
+                                        <i :class="method.icon"></i>
+                                    </div>
+                                    <div class="method-logo" v-else>
+                                        <div class="logo-placeholder">{{ method.name }}</div>
+                                    </div>
+                                    <div class="method-info">
+                                        <div class="method-name">{{ method.name }}</div>
+                                        <div class="method-desc">{{ method.description }}</div>
+                                        <div class="method-fee">{{ method.fee }}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bank Transfer Details -->
+                        <div class="form-group full-width" v-if="withdrawal.method === 'bank'">
+                            <label class="form-label">
+                                <i class="fas fa-university"></i> Bank Account Details *
+                            </label>
+                            <div class="bank-details-grid">
+                                <div class="form-group">
+                                    <label class="sub-label">Bank Name</label>
+                                    <select v-model="withdrawal.bankName" class="form-control" required>
+                                        <option value="">Select Bank</option>
+                                        <option value="bpi">BPI</option>
+                                        <option value="bdo">BDO</option>
+                                        <option value="metrobank">Metrobank</option>
+                                        <option value="landbank">Landbank</option>
+                                        <option value="unionbank">UnionBank</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="sub-label">Account Number</label>
+                                    <input 
+                                        type="text" 
+                                        v-model="withdrawal.accountNumber"
+                                        class="form-control"
+                                        placeholder="Enter account number"
+                                        required
+                                    >
+                                </div>
+                                <div class="form-group">
+                                    <label class="sub-label">Account Holder Name</label>
+                                    <input 
+                                        type="text" 
+                                        v-model="withdrawal.accountName"
+                                        class="form-control"
+                                        placeholder="Enter account holder name"
+                                        required
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- GCash Details -->
+                        <div class="form-group full-width" v-if="withdrawal.method === 'gcash'">
+                            <label class="form-label">
+                                <i class="fas fa-mobile-alt"></i> GCash Account Details *
+                            </label>
+                            <div class="ewallet-details-grid">
+                                <div class="form-group">
+                                    <label class="sub-label">GCash Mobile Number</label>
+                                    <div class="phone-input-wrapper">
+                                        <span class="country-code">+63</span>
+                                        <input 
+                                            type="tel" 
+                                            v-model="withdrawal.gcashNumber"
+                                            class="form-control"
+                                            placeholder="912 345 6789"
+                                            maxlength="10"
+                                            required
+                                        >
+                                    </div>
+                                    <div class="form-hint">Enter your 10-digit GCash registered mobile number</div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="sub-label">Account Holder Name</label>
+                                    <input 
+                                        type="text" 
+                                        v-model="withdrawal.gcashName"
+                                        class="form-control"
+                                        placeholder="Enter account holder name"
+                                        required
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Maya Details -->
+                        <div class="form-group full-width" v-if="withdrawal.method === 'maya'">
+                            <label class="form-label">
+                                <i class="fas fa-wallet"></i> Maya Account Details *
+                            </label>
+                            <div class="ewallet-details-grid">
+                                <div class="form-group">
+                                    <label class="sub-label">Maya Mobile Number</label>
+                                    <div class="phone-input-wrapper">
+                                        <span class="country-code">+63</span>
+                                        <input 
+                                            type="tel" 
+                                            v-model="withdrawal.mayaNumber"
+                                            class="form-control"
+                                            placeholder="912 345 6789"
+                                            maxlength="10"
+                                            required
+                                        >
+                                    </div>
+                                    <div class="form-hint">Enter your 10-digit Maya registered mobile number</div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="sub-label">Account Holder Name</label>
+                                    <input 
+                                        type="text" 
+                                        v-model="withdrawal.mayaName"
+                                        class="form-control"
+                                        placeholder="Enter account holder name"
+                                        required
+                                    >
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Cash Pickup Details -->
+                        <div class="form-group full-width" v-if="withdrawal.method === 'cash'">
+                            <label class="form-label">
+                                <i class="fas fa-map-marker-alt"></i> Pickup Location *
+                            </label>
+                            <select v-model="withdrawal.pickupLocation" class="form-control" required>
+                                <option value="">Select Pickup Location</option>
+                                <option value="main-office">Main Office - Quezon City</option>
+                                <option value="branch-makati">Makati Branch</option>
+                                <option value="branch-manila">Manila Branch</option>
+                                <option value="branch-cavite">Cavite Branch</option>
+                            </select>
+                            <div class="form-hint">Funds will be available for pickup within 2 hours</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Withdrawal Summary -->
+                <div class="summary-section">
+                    <h4 class="section-title">
+                        <i class="fas fa-receipt"></i> Withdrawal Summary
+                    </h4>
+                    <div class="summary-card">
+                        <div class="summary-item">
+                            <span>Withdrawal Amount:</span>
+                            <span>{{ formatMoney(withdrawal.amount) }}</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Service Fee:</span>
+                            <span>{{ formatMoney(calculateServiceFee) }}</span>
+                        </div>
+                        <div class="summary-item">
+                            <span>Processing Time:</span>
+                            <span>{{ getProcessingTime }}</span>
+                        </div>
+                        <div class="summary-item total">
+                            <span>Amount to Receive:</span>
+                            <span>{{ formatMoney(calculateNetAmount) }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Security Verification -->
+                <div class="security-section">
+                    <h4 class="section-title">
+                        <i class="fas fa-shield-alt"></i> Security Verification
+                    </h4>
+                    <div class="security-card">
+                        <div class="security-item">
+                            <label class="security-label">
+                                <i class="fas fa-lock"></i> Transaction PIN *
+                            </label>
+                            <input 
+                                type="password" 
+                                v-model="withdrawal.pin"
+                                class="form-control"
+                                placeholder="Enter your 6-digit PIN"
+                                maxlength="6"
+                                required
+                            >
+                            <div class="security-hint">Enter your secure transaction PIN</div>
+                        </div>
+                        <div class="security-item">
+                            <label class="agreement-checkbox">
+                                <input type="checkbox" v-model="securityAgreement" required>
+                                <span class="checkmark"></span>
+                                I confirm that all withdrawal details are correct and I authorize this transaction.
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Actions -->
+                <div class="form-actions">
+                    <button class="btn-outline" @click="resetForm">
+                        <i class="fas fa-times"></i> Cancel
+                    </button>
+                    <button class="btn-primary" @click="submitWithdrawal" :disabled="!isFormValid">
+                        <i class="fas fa-paper-plane"></i> Submit Withdrawal Request
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Withdrawals -->
+            <div class="recent-withdrawals" v-if="!loading">
+                <h4 class="section-title">
+                    <i class="fas fa-history"></i> Recent Withdrawals
+                    <span class="badge">{{ recentWithdrawals.length }}</span>
+                </h4>
+                <div class="withdrawals-list">
+                    <div v-for="withdrawalItem in recentWithdrawals" :key="withdrawalItem.id" class="withdrawal-item">
+                        <div class="withdrawal-icon" v-if="withdrawalItem.method !== 'GCash' && withdrawalItem.method !== 'Maya'">
+                            <i :class="withdrawalItem.icon"></i>
+                        </div>
+                        <div class="withdrawal-logo" v-else>
+                            <div class="logo-placeholder">{{ withdrawalItem.method }}</div>
+                        </div>
+                        <div class="withdrawal-details">
+                            <div class="withdrawal-info">
+                                <div class="withdrawal-amount">{{ withdrawalItem.amount }}</div>
+                                <div class="withdrawal-method">{{ withdrawalItem.method }}</div>
+                            </div>
+                            <div class="withdrawal-meta">
+                                <div class="withdrawal-date">{{ withdrawalItem.date }}</div>
+                                <div class="withdrawal-ref">Ref: {{ withdrawalItem.reference }}</div>
+                            </div>
+                        </div>
+                        <div class="withdrawal-status" :class="withdrawalItem.status">
+                            <i :class="withdrawalItem.statusIcon"></i>
+                            {{ withdrawalItem.status }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div v-if="recentWithdrawals.length === 0" class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-money-bill-wave"></i>
+                    </div>
+                    <div class="empty-text">No Withdrawals Yet</div>
+                    <div class="empty-subtext">You haven't made any withdrawal requests</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endraw %}
+
+    <script>
+        const { createApp, ref, computed, onMounted } = Vue;
+
+        createApp({
+            setup() {
+                const loading = ref(true)
+                const savingsBalance = ref(0)
+                const withdrawal = ref({
+                    amount: '',
+                    method: '',
+                    bankName: '',
+                    accountNumber: '',
+                    accountName: '',
+                    gcashNumber: '',
+                    gcashName: '',
+                    mayaNumber: '',
+                    mayaName: '',
+                    pickupLocation: '',
+                    pin: ''
+                })
+
+                const securityAgreement = ref(false)
+                const amountError = ref('')
+
+                const amountSuggestions = [1000, 5000, 10000, 15000, 20000]
+
+                const withdrawalMethods = [
+                    {
+                        id: 'bank',
+                        name: 'Bank Transfer',
+                        icon: 'fas fa-university',
+                        description: 'Transfer to your bank account',
+                        fee: 'Fee: ₱50',
+                        processingTime: '1-2 business days'
+                    },
+                    {
+                        id: 'gcash',
+                        name: 'GCash',
+                        description: 'Transfer to your GCash wallet',
+                        fee: 'Fee: ₱15',
+                        processingTime: 'Within 24 hours'
+                    },
+                    {
+                        id: 'maya',
+                        name: 'Maya',
+                        description: 'Transfer to your Maya wallet',
+                        fee: 'Fee: ₱15',
+                        processingTime: 'Within 24 hours'
+                    },
+                    {
+                        id: 'cash',
+                        name: 'Cash Pickup',
+                        icon: 'fas fa-hand-holding-usd',
+                        description: 'Pick up cash at our office',
+                        fee: 'No fee',
+                        processingTime: 'Same day'
+                    }
+                ]
+
+                const recentWithdrawals = ref([])
+
+                // Format currency function - FIXED: Now includes ₱ symbol
+                const formatMoney = (amount) => {
+                    const num = parseFloat(amount || 0)
+                    return '₱' + num.toLocaleString('en-PH', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    })
+                }
+
+                // Load savings data from Flask backend - UPDATED ENDPOINT
+                const loadSavingsData = async () => {
+                    try {
+                        loading.value = true
+                        const response = await fetch('/api/savings-withdrawal-data')
+                        if (!response.ok) {
+                            throw new Error('Failed to fetch savings data')
+                        }
+                        
+                        const data = await response.json()
+                        if (data.success) {
+                            savingsBalance.value = data.savings_balance
+                            recentWithdrawals.value = data.recent_withdrawals || []
+                        } else {
+                            throw new Error(data.error || 'Failed to load savings data')
+                        }
+                    } catch (error) {
+                        console.error('Error loading savings data:', error)
+                        alert('Failed to load savings data. Please try again.')
+                    } finally {
+                        loading.value = false
+                    }
+                }
+
+                const isFormValid = computed(() => {
+                    const amount = parseFloat(withdrawal.value.amount) || 0
+                    const validAmount = amount >= 500 && amount <= savingsBalance.value && !amountError.value
+                    const validPin = withdrawal.value.pin?.length === 6
+                    
+                    if (withdrawal.value.method === 'bank') {
+                        return validAmount && 
+                               withdrawal.value.bankName && 
+                               withdrawal.value.accountNumber && 
+                               withdrawal.value.accountName &&
+                               validPin &&
+                               securityAgreement.value
+                    } else if (withdrawal.value.method === 'gcash') {
+                        return validAmount && 
+                               withdrawal.value.gcashNumber?.length === 10 &&
+                               withdrawal.value.gcashName &&
+                               validPin &&
+                               securityAgreement.value
+                    } else if (withdrawal.value.method === 'maya') {
+                        return validAmount && 
+                               withdrawal.value.mayaNumber?.length === 10 &&
+                               withdrawal.value.mayaName &&
+                               validPin &&
+                               securityAgreement.value
+                    } else if (withdrawal.value.method === 'cash') {
+                        return validAmount && 
+                               withdrawal.value.pickupLocation &&
+                               validPin &&
+                               securityAgreement.value
+                    }
+                    
+                    return validAmount && withdrawal.value.method && validPin && securityAgreement.value
+                })
+
+                const calculateServiceFee = computed(() => {
+                    const amount = parseFloat(withdrawal.value.amount) || 0
+                    if (withdrawal.value.method === 'bank') {
+                        return 50
+                    } else if (withdrawal.value.method === 'gcash' || withdrawal.value.method === 'maya') {
+                        return 15
+                    }
+                    return 0
+                })
+
+                const calculateNetAmount = computed(() => {
+                    const amount = parseFloat(withdrawal.value.amount) || 0
+                    return amount - calculateServiceFee.value
+                })
+
+                const getProcessingTime = computed(() => {
+                    const method = withdrawalMethods.find(m => m.id === withdrawal.value.method)
+                    return method ? method.processingTime : 'Select method'
+                })
+
+                const progressStyle = computed(() => {
+                    const progress = (savingsBalance.value / 50000) * 100
+                    return { width: Math.min(progress, 100) + '%' }
+                })
+
+                const progressText = computed(() => {
+                    return `${Math.min(Math.round((savingsBalance.value / 50000) * 100), 100)}% of total savings available`
+                })
+
+                const validateAmount = () => {
+                    const amount = parseFloat(withdrawal.value.amount) || 0
+                    if (amount < 500) {
+                        amountError.value = 'Amount must be at least ₱500'
+                    } else if (amount > savingsBalance.value) {
+                        amountError.value = 'Amount exceeds available balance'
+                    } else {
+                        amountError.value = ''
+                    }
+                }
+
+                const setAmount = (amount) => {
+                    withdrawal.value.amount = amount
+                    validateAmount()
+                }
+
+                const selectMethod = (methodId) => {
+                    withdrawal.value.method = methodId
+                }
+
+                const submitWithdrawal = async () => {
+                    if (!isFormValid.value) {
+                        alert('Please fill all required fields correctly')
+                        return
+                    }
+
+                    try {
+                        const response = await fetch('/api/withdraw-funds', {  // UPDATED ENDPOINT
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                amount: parseFloat(withdrawal.value.amount),
+                                method: withdrawal.value.method,
+                                bankName: withdrawal.value.bankName,
+                                accountNumber: withdrawal.value.accountNumber,
+                                accountName: withdrawal.value.accountName,
+                                gcashNumber: withdrawal.value.gcashNumber,
+                                gcashName: withdrawal.value.gcashName,
+                                mayaNumber: withdrawal.value.mayaNumber,
+                                mayaName: withdrawal.value.mayaName,
+                                pickupLocation: withdrawal.value.pickupLocation,
+                                pin: withdrawal.value.pin
+                            })
+                        })
+
+                        const data = await response.json()
+
+                        if (data.success) {
+                            alert('Withdrawal request submitted successfully! You will receive confirmation within 24 hours.')
+                            resetForm()
+                            loadSavingsData()
+                        } else {
+                            alert(data.error || 'Withdrawal failed')
+                        }
+                    } catch (error) {
+                        console.error('Error submitting withdrawal:', error)
+                        alert('Failed to submit withdrawal request. Please try again.')
+                    }
+                }
+
+                const resetForm = () => {
+                    withdrawal.value = {
+                        amount: '',
+                        method: '',
+                        bankName: '',
+                        accountNumber: '',
+                        accountName: '',
+                        gcashNumber: '',
+                        gcashName: '',
+                        mayaNumber: '',
+                        mayaName: '',
+                        pickupLocation: '',
+                        pin: ''
+                    }
+                    securityAgreement.value = false
+                    amountError.value = ''
+                }
+
+                onMounted(() => {
+                    loadSavingsData()
+                })
+
+                return {
+                    loading,
+                    savingsBalance,
+                    withdrawal,
+                    securityAgreement,
+                    amountError,
+                    amountSuggestions,
+                    withdrawalMethods,
+                    recentWithdrawals,
+                    isFormValid,
+                    calculateServiceFee,
+                    calculateNetAmount,
+                    getProcessingTime,
+                    progressStyle,
+                    progressText,
+                    formatMoney,
+                    validateAmount,
+                    setAmount,
+                    selectMethod,   
+                    loadSavingsData,
+                    submitWithdrawal,
+                    resetForm
+                }
+            }
+        }).mount('#app')
+    </script>
+</body>
+</html>

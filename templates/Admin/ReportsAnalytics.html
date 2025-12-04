@@ -1,0 +1,3114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports & Analytics</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* CSS VARIABLES - CENTRALIZED DARK MAROON CONTROL */
+        .dashboard-container {
+            --bg-primary: #fdf6e3; /* Light beige */
+            --bg-secondary: #ffffff; /* White */
+            --bg-card: #ffffff; /* White */
+            --text-primary: #2d3748; /* Dark gray/navy */
+            --text-secondary: #4a5568; /* Medium gray */
+            --text-muted: #718096; /* Light gray */
+            --border-color: #e2e8f0; /* Light border */
+            --sidebar-bg: linear-gradient(135deg, #5a0000 0%, #8B0000 100%); /* DARK maroon gradient - LIGHT MODE */
+            --header-bg: #ffffff; /* White */
+            --accent-gold: #D4AF37; /* Gold accent */
+            --navbar-height: 60px;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 70px;
+            
+            /* DARK MAROON COLORS - LIGHT MODE (DEFAULT) */
+            --maroon-primary: #8B0000;
+            --maroon-dark: #5a0000;
+            --maroon-light: #a52a2a;
+            --maroon-badge: #ff4444;
+            --maroon-unread-bg: rgba(139, 0, 0, 0.05);
+            --maroon-button-bg: #8B0000;
+            --maroon-button-hover: #b22222;
+            --maroon-text: #8B0000;
+            --maroon-icon: #8B0000;
+            
+            /* GREEN COLORS - LIGHT MODE */
+            --green-primary: #22543d;
+            --green-light: #38a169;
+            --green-bg: #c6f6d5;
+            --green-text: #22543d;
+        }
+
+        .dashboard-container.dark-mode {
+            --bg-primary: #1a202c; /* Navy blue */
+            --bg-secondary: #2d3748; /* Dark blue-gray */
+            --bg-card: #2d3748; /* Dark blue-gray */
+            --text-primary: #f7fafc; /* White */
+            --text-secondary: #e2e8f0; /* Light gray */
+            --text-muted: #a0aec0; /* Medium gray */
+            --border-color: #4a5568; /* Dark border */
+            --sidebar-bg: linear-gradient(135deg, #1e324b 0%, #283647 100%); /* NAVY BLUE gradient - DARK MODE */
+            --header-bg: #2d3748; /* Dark blue-gray */
+            
+            /* DARK MAROON COLORS - DARK MODE (CONTROL THESE) */
+            --maroon-primary: #e53e3e;      /* Main maroon color */
+            --maroon-dark: #742a2a;         /* Dark maroon */
+            --maroon-light: #fc8181;        /* Light maroon */
+            --maroon-badge: #e53e3e;        /* Badge backgrounds */
+            --maroon-unread-bg: rgba(229, 62, 62, 0.1); /* Unread background */
+            --maroon-button-bg: #e53e3e;    /* Button backgrounds */
+            --maroon-button-hover: #c53030; /* Button hover states */
+            --maroon-text: #e53e3e;         /* Text labels */
+            --maroon-icon: #e53e3e;         /* Icons */
+            
+            /* GREEN COLORS - DARK MODE (FIXED FOR READABILITY) */
+            --green-primary: #68d391;
+            --green-light: #9ae6b4;
+            --green-bg: #22543d;
+            --green-text: #68d391;
+        }
+
+        /* REMOVE ALL WHITE SPACES - ADD THESE FIRST */
+        body {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+        }
+
+        /* TOP NAVBAR - STATIC AND FULL WIDTH */
+        .top-navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--header-bg);
+            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1001;
+            height: var(--navbar-height);
+            width: 100vw;
+            box-sizing: border-box;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: background 0.3s ease;
+            z-index: 1002;
+        }
+
+        .menu-toggle:hover {
+            background: var(--bg-secondary);
+        }
+
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+        }
+
+        .logo-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #B8860B;
+            font-style: italic;
+            letter-spacing: 0.5px;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Icon buttons in navbar */
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+            position: relative;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-secondary);
+        }
+
+        /* User Profile in Navbar */
+        .user-profile-navbar {
+            position: relative;
+        }
+
+        .user-avatar-navbar {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--maroon-dark);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .user-avatar-navbar:hover {
+            transform: scale(1.05);
+        }
+
+        .profile-dropdown-navbar {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 200px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .profile-dropdown-navbar.show {
+            display: block;
+        }
+
+        /* Notification and Message Wrappers */
+        .notification-wrapper, .message-wrapper {
+            position: relative;
+        }
+
+        .notification-badge, .message-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: var(--maroon-badge);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .notification-dropdown, .message-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 320px;
+            max-width: 90vw;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .notification-dropdown.show, .message-dropdown.show {
+            display: block;
+        }
+
+        .notification-header, .message-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-header h3, .message-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        .mark-read-btn {
+            background: none;
+            border: none;
+            color: var(--maroon-text);
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .mark-read-btn:hover {
+            color: var(--maroon-button-hover);
+        }
+
+        .notification-list, .message-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .notification-item, .message-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .notification-item:hover, .message-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        .notification-item.unread, .message-item.unread {
+            background: var(--maroon-unread-bg);
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .notification-icon {
+            color: var(--maroon-icon);
+            font-size: 1rem;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-message {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* SIDEBAR - FIXED POSITIONING */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: calc(100vh - var(--navbar-height));
+            top: var(--navbar-height);
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        /* Mobile sidebar behavior */
+        .sidebar.mobile {
+            width: 280px;
+            left: -280px;
+        }
+
+        .sidebar.mobile.mobile-open {
+            left: 0;
+        }
+
+        /* Desktop sidebar behavior */
+        .sidebar:not(.mobile) {
+            left: 0;
+        }
+
+        .sidebar:not(.mobile).collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+
+        /* Sidebar User Profile Styles */
+        .sidebar-user-profile {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            margin: 0.75rem;
+            border-radius: 8px;
+        }
+
+        .user-avatar-sidebar {
+            width: 50px;
+            height: 50px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--maroon-dark);
+            font-size: 1rem;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .avatar-initials-sidebar {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .user-info-sidebar {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name-sidebar {
+            font-weight: 600;
+            color: white;
+            font-size: 0.95rem;
+            margin-bottom: 0.2rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-member-id-sidebar {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Collapsed Sidebar User Profile */
+        .sidebar-user-profile-collapsed {
+            padding: 1rem 0;
+            display: flex;
+            justify-content: center;
+            position: relative;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin: 0 0.5rem 0.5rem 0.5rem;
+            display: none;
+        }
+
+        .sidebar.collapsed .sidebar-user-profile-collapsed {
+            display: flex;
+        }
+
+        .sidebar.collapsed .sidebar-user-profile {
+            display: none;
+        }
+
+        .user-avatar-sidebar-collapsed {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--maroon-dark);
+            font-size: 0.9rem;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .avatar-initials-sidebar-collapsed {
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .user-tooltip {
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1001;
+            margin-left: 0.5rem;
+            min-width: 150px;
+        }
+
+        .user-avatar-sidebar-collapsed:hover + .user-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Navigation */
+        .sidebar-nav {
+            flex: 1;
+            padding: 0.5rem 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            overflow-y: auto;
+        }
+
+        .sidebar.collapsed .sidebar-nav {
+            padding: 0.5rem 0;
+            width: 100%;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            width: 100%;
+        }
+
+        .sidebar.collapsed .sidebar-nav ul {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .sidebar-nav li {
+            padding: 0.85rem 1.5rem;
+            margin: 0.25rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            color: white;
+            position: relative;
+            width: calc(100% - 1.5rem);
+        }
+
+        .sidebar.collapsed .sidebar-nav li {
+            padding: 0.85rem;
+            margin: 0.25rem 0.5rem;
+            justify-content: center;
+            width: calc(100% - 1rem);
+        }
+
+        .sidebar-nav li:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(3px);
+        }
+
+        .sidebar.collapsed .sidebar-nav li:hover {
+            transform: scale(1.03);
+        }
+
+        .sidebar-nav li.active {
+            background: rgba(212, 175, 55, 0.25);
+            border-left: 3px solid var(--accent-gold);
+            color: white;
+        }
+
+        .sidebar.collapsed .sidebar-nav li.active {
+            border-left: none;
+            border-radius: 8px;
+            background: rgba(212, 175, 55, 0.3);
+        }
+
+        .menu-icon {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .sidebar.collapsed .menu-icon {
+            font-size: 1.2rem;
+            width: auto;
+        }
+
+        .menu-text {
+            font-weight: 500;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .sidebar.collapsed .menu-text {
+            display: none;
+        }
+
+        /* Tooltip for collapsed state */
+        .tooltip {
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1001;
+            margin-left: 0.5rem;
+        }
+
+        .sidebar.collapsed .sidebar-nav li:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Sidebar Footer */
+        .sidebar-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: center;
+        }
+
+        .sidebar.collapsed .sidebar-footer {
+            padding: 1rem;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .sidebar.collapsed .logout-btn {
+            padding: 0.75rem;
+            width: auto;
+        }
+
+        .sidebar.collapsed .logout-btn span {
+            display: none;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Main Content - ADAPTIVE - FIXED */
+        .main-content {
+            flex: 1;
+            min-height: calc(100vh - var(--navbar-height));
+            background: var(--bg-primary);
+            transition: all 0.3s ease;
+            margin-left: 0;
+            width: 100vw;
+            margin-top: var(--navbar-height);
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Desktop behavior */
+        .main-content:not(.mobile) {
+            margin-left: var(--sidebar-width);
+            width: calc(100vw - var(--sidebar-width));
+            padding: 0;
+        }
+
+        .main-content:not(.mobile).sidebar-collapsed {
+            margin-left: var(--sidebar-collapsed-width);
+            width: calc(100vw - var(--sidebar-collapsed-width));
+            padding: 0;
+        }
+
+        /* Mobile behavior */
+        .main-content.mobile {
+            width: 100vw;
+            margin-left: 0;
+            padding: 0;
+        }
+
+        .main-content.mobile.sidebar-open {
+            transform: translateX(280px);
+            width: calc(100vw - 280px);
+            padding: 0;
+        }
+
+        /* Dropdown Item */
+        .dropdown-item {
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        .dropdown-item i {
+            width: 16px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* REPORTS & ANALYTICS STYLES */
+        .reports-analytics {
+            width: 100%;
+            background: var(--bg-primary);
+            min-height: calc(100vh - var(--navbar-height));
+            padding: 20px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        .page-title {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .section-title {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        /* Reports Header */
+        .reports-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            max-width: 400px;
+        }
+
+        .search-input {
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 1em;
+            flex: 1;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--maroon-primary);
+            box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.1);
+        }
+
+        .dashboard-container.dark-mode .search-input:focus {
+            box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.2);
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .report-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+            color: var(--text-light);
+        }
+
+        .btn-primary {
+            background: var(--maroon-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--maroon-button-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-success {
+            background: var(--green-primary);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #2f855a;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .btn-secondary {
+            background: var(--text-muted);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: var(--text-secondary);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            color: white;
+            background: var(--maroon-primary);
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-value {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-trend {
+            font-size: 0.8em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .stat-trend.positive {
+            color: var(--green-primary);
+        }
+
+        .stat-trend.negative {
+            color: #e53e3e;
+        }
+
+        /* Reports Grid */
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .report-card {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            text-align: center;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .report-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            border-color: var(--maroon-primary);
+        }
+
+        .report-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            color: white;
+            background: var(--maroon-primary);
+            margin-bottom: 15px;
+        }
+
+        .report-card h3 {
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            font-size: 1.2em;
+            font-weight: 600;
+        }
+
+        .report-card p {
+            color: var(--text-secondary);
+            margin-bottom: 20px;
+            line-height: 1.5;
+            font-weight: 400;
+            flex: 1;
+        }
+
+        /* Charts Section */
+        .analytics-section {
+            margin-bottom: 30px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .chart-card.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .chart-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-secondary);
+        }
+
+        .chart-header h4 {
+            margin: 0;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .chart-legend {
+            display: flex;
+            gap: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.85em;
+            color: var(--text-secondary);
+        }
+
+        .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+
+        .legend-color.approved {
+            background: var(--green-primary);
+        }
+
+        .legend-color.pending {
+            background: #dd6b20;
+        }
+
+        .chart-container {
+            padding: 20px;
+            height: 300px;
+            position: relative;
+        }
+
+        .form-control {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-size: 0.9em;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--maroon-primary);
+            box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.1);
+        }
+
+        .dashboard-container.dark-mode .form-control:focus {
+            box-shadow: 0 0 0 3px rgba(229, 62, 62, 0.2);
+        }
+
+        /* Quick Reports */
+        .quick-reports {
+            margin-bottom: 30px;
+        }
+
+        .quick-report-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        .quick-report-item {
+            background: var(--bg-card);
+            padding: 25px 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .quick-report-item:hover {
+            background: var(--bg-secondary);
+            border-color: var(--maroon-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .quick-report-item i {
+            font-size: 1.8em;
+            color: var(--maroon-primary);
+            transition: transform 0.3s ease;
+        }
+
+        .quick-report-item:hover i {
+            transform: scale(1.1);
+        }
+
+        .quick-report-item span {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.95em;
+        }
+
+        /* Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            width: 90%;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-header {
+            padding: 20px 25px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-secondary);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.2em;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 5px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .modal-close:hover {
+            color: var(--text-primary);
+            background: var(--border-color);
+        }
+
+        .modal-body {
+            padding: 25px;
+        }
+
+        .modal-footer {
+            padding: 20px 25px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            background: var(--bg-secondary);
+            border-radius: 0 0 12px 12px;
+        }
+
+        /* Report Details Styles */
+        .report-section {
+            margin-bottom: 30px;
+        }
+
+        .report-section h4 {
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-weight: 600;
+            border-bottom: 2px solid var(--maroon-primary);
+            padding-bottom: 5px;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            background: var(--bg-secondary);
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .stat-label {
+            display: block;
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            display: block;
+            color: var(--text-primary);
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        /* Metrics Grid */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .metric-card {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--maroon-primary);
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+
+        /* KPI Grid */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .kpi-card {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .kpi-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--maroon-primary);
+            margin-bottom: 5px;
+        }
+
+        .kpi-label {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .kpi-trend {
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .kpi-trend.positive {
+            color: var(--green-primary);
+        }
+
+        .kpi-trend.negative {
+            color: #e53e3e;
+        }
+
+        /* Financial Styles */
+        .financial-stats {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .financial-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .financial-row:last-child {
+            border-bottom: none;
+        }
+
+        .financial-row.highlight {
+            background: var(--maroon-primary);
+            color: white;
+            margin: 0 -20px;
+            padding: 15px 20px;
+            border-radius: 4px;
+        }
+
+        .financial-label {
+            color: var(--text-secondary);
+        }
+
+        .financial-row.highlight .financial-label {
+            color: white;
+        }
+
+        .financial-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .financial-row.highlight .financial-value {
+            color: white;
+        }
+
+        /* Cashflow Grid */
+        .cashflow-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+        }
+
+        .cashflow-card {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .cashflow-value {
+            font-size: 1.5em;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .cashflow-value.positive {
+            color: var(--green-primary);
+        }
+
+        .cashflow-value.negative {
+            color: #e53e3e;
+        }
+
+        .cashflow-label {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+        }
+
+        /* Demographics Grid */
+        .demographics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .demo-card {
+            background: var(--bg-secondary);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .demo-card h5 {
+            color: var(--text-primary);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .demo-list {
+            space-y: 10px;
+        }
+
+        .demo-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .demo-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Benchmark Table */
+        .benchmark-table {
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+        }
+
+        .benchmark-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .benchmark-table th,
+        .benchmark-table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .benchmark-table th {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .benchmark-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: 600;
+        }
+
+        .status-badge.positive {
+            background: var(--green-primary);
+            color: white;
+        }
+
+        /* Modal Charts */
+        .distribution-chart,
+        .growth-chart,
+        .revenue-chart,
+        .performance-chart {
+            height: 250px;
+            position: relative;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .reports-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-report-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 1023px) {
+            .notification-dropdown, .message-dropdown {
+                width: 300px;
+                right: -20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .reports-analytics {
+                padding: 15px;
+            }
+
+            .reports-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+
+            .search-box {
+                width: 100%;
+                max-width: none;
+            }
+
+            .report-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .quick-report-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-header {
+                flex-direction: column;
+                gap: 15px;
+                align-items: flex-start;
+            }
+
+            .chart-container {
+                padding: 15px;
+                height: 250px;
+            }
+
+            .report-card {
+                padding: 20px;
+            }
+
+            .report-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 1.5em;
+            }
+
+            .stat-card {
+                padding: 15px;
+            }
+
+            .stat-icon {
+                width: 40px;
+                height: 40px;
+                font-size: 1.2em;
+            }
+
+            .stat-value {
+                font-size: 1.5em;
+            }
+
+            /* Modal Responsive */
+            .modal-content {
+                width: 95%;
+                margin: 10px;
+            }
+
+            .stats-row,
+            .metrics-grid,
+            .kpi-grid,
+            .cashflow-grid,
+            .demographics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+            }
+
+            .modal-footer .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .top-navbar {
+                padding: 0.75rem 1rem;
+            }
+            
+            .logo-text {
+                display: none;
+            }
+            
+            .navbar-right {
+                gap: 0.25rem;
+            }
+            
+            .notification-dropdown, .message-dropdown {
+                width: 280px;
+                right: -50px;
+                max-width: calc(100vw - 2rem);
+            }
+            
+            .profile-dropdown-navbar {
+                width: 180px;
+                right: 0;
+            }
+            
+            .icon-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-title {
+                font-size: 1.5em;
+            }
+
+            .section-title {
+                font-size: 1.1em;
+            }
+
+            .btn {
+                padding: 8px 16px;
+                font-size: 0.85em;
+            }
+
+            .quick-report-item {
+                padding: 20px 15px;
+            }
+
+            .quick-report-item i {
+                font-size: 1.5em;
+            }
+
+            .report-card h3 {
+                font-size: 1.1em;
+            }
+
+            .report-card p {
+                font-size: 0.9em;
+            }
+
+            .modal-body {
+                padding: 15px;
+            }
+
+            .modal-header,
+            .modal-footer {
+                padding: 15px 20px;
+            }
+
+            .top-navbar {
+                padding: 0.5rem 0.75rem;
+            }
+            
+            .notification-dropdown, .message-dropdown {
+                width: 250px;
+                right: -30px;
+            }
+            
+            .profile-dropdown-navbar {
+                width: 160px;
+            }
+            
+            .user-avatar-navbar {
+                width: 36px;
+                height: 36px;
+                font-size: 0.8rem;
+            }
+        }
+
+        /* Animation for better user experience */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .report-card,
+        .quick-report-item,
+        .stat-card,
+        .chart-card {
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .report-card:nth-child(1) { animation-delay: 0.1s; }
+        .report-card:nth-child(2) { animation-delay: 0.2s; }
+        .report-card:nth-child(3) { animation-delay: 0.3s; }
+        .report-card:nth-child(4) { animation-delay: 0.4s; }
+
+        .modal-content {
+            animation: modalFadeIn 0.3s ease-out;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .sidebar * {
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Top Navigation Bar - STATIC AND FULL WIDTH -->
+        <div class="top-navbar">
+            <div class="navbar-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="navbar-logo">
+                    <span class="logo-text">HIAns CLMS Admin</span>
+                </div>
+            </div>
+            
+            <div class="navbar-right">
+                <!-- Dark Mode Toggle -->
+                <button class="icon-btn" id="darkModeToggle" title="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                
+                <!-- Notifications -->
+                <div class="notification-wrapper">
+                    <button class="icon-btn" id="notificationsToggle" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge hidden" id="notificationBadge"></span>
+                    </button>
+                    <div class="notification-dropdown" id="notificationDropdown">
+                        <div class="notification-header">
+                            <h3>Notifications</h3>
+                            <button class="mark-read-btn" id="markAllRead">
+                                Mark all as read
+                            </button>
+                        </div>
+                        <div class="notification-list" id="notificationList">
+                            <!-- Notifications will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- User Profile -->
+                <div class="user-profile-navbar">
+                    <div class="user-avatar-navbar" id="userAvatarNavbar">
+                        <!-- Dynamic initials -->
+                    </div>
+                    <div class="profile-dropdown-navbar" id="profileDropdown">
+                        <a href="/admin-profile" class="dropdown-item" id="profileSettings">
+                            <i class="fas fa-user"></i>
+                            <span>Admin Settings</span>
+                        </a>
+                        <a href="/logout" class="dropdown-item" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Static Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <!-- User Profile Section in Sidebar -->
+            <div class="sidebar-user-profile" id="sidebarUserProfile">
+                <div class="user-avatar-sidebar">
+                    <span class="avatar-initials-sidebar" id="sidebarAvatarInitials"><!-- Dynamic --></span>
+                </div>
+                <div class="user-info-sidebar">
+                    <div class="user-name-sidebar" id="sidebarUserName"><!-- Dynamic --></div>
+                    <div class="user-member-id-sidebar" id="sidebarMemberId"><!-- Dynamic --></div>
+                </div>
+            </div>
+
+            <!-- Collapsed User Info (when sidebar is collapsed) -->
+            <div class="sidebar-user-profile-collapsed" id="sidebarUserProfileCollapsed">
+                <div class="user-avatar-sidebar-collapsed">
+                    <span class="avatar-initials-sidebar-collapsed" id="collapsedAvatarInitials"><!-- Dynamic --></span>
+                </div>
+                <div class="user-tooltip">
+                    <div class="tooltip-name" id="tooltipUserName"><!-- Dynamic --></div>
+                    <div class="tooltip-id" id="tooltipMemberId"><!-- Dynamic --></div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul id="sidebarMenu">
+                    <!-- Menu items will be populated here -->
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="logout-btn" id="sidebarLogout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content Area -->
+        <div class="main-content" id="mainContent">
+            <div class="reports-analytics">
+                <div class="reports-header">
+                    <div class="search-box">
+                        <input 
+                            type="text" 
+                            placeholder="Search reports..." 
+                            id="searchQuery"
+                            class="search-input"
+                        >
+                        <button class="btn btn-primary" id="searchBtn">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                    </div>
+                    <div class="report-actions">
+                        <button class="btn btn-success" id="generateReportBtn">
+                            <i class="fas fa-download"></i> Generate Report
+                        </button>
+                        <button class="btn btn-primary" id="exportDataBtn">
+                            <i class="fas fa-file-export"></i> Export Data
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Statistics Cards -->
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-hand-holding-usd"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="totalLoans">₱0</div>
+                            <div class="stat-label">Total Loans</div>
+                            <div class="stat-trend positive" id="portfolioGrowth">
+                                <i class="fas fa-arrow-up"></i> 0%
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="activeMembers">0</div>
+                            <div class="stat-label">Active Members</div>
+                            <div class="stat-trend positive" id="memberGrowth">
+                                <i class="fas fa-arrow-up"></i> 0%
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="repaymentRate">0%</div>
+                            <div class="stat-label">Repayment Rate</div>
+                            <div class="stat-trend positive" id="repaymentTrend">
+                                <i class="fas fa-arrow-up"></i> 0%
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-value" id="delinquencyRate">0%</div>
+                            <div class="stat-label">Delinquency Rate</div>
+                            <div class="stat-trend negative" id="delinquencyTrend">
+                                <i class="fas fa-arrow-down"></i> 0%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="reports-grid">
+                    <div class="report-card">
+                        <div class="report-icon">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                        </div>
+                        <h3>Loan Summary Report</h3>
+                        <p>Detailed analysis of loan portfolio and performance metrics</p>
+                        <button class="btn btn-primary" id="loanSummaryBtn">View Report</button>
+                    </div>
+                    
+                    <div class="report-card">
+                        <div class="report-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3>Member Statistics</h3>
+                        <p>Member growth, demographics, and activity analysis</p>
+                        <button class="btn btn-primary" id="memberStatsBtn">View Report</button>
+                    </div>
+                    
+                    <div class="report-card">
+                        <div class="report-icon">
+                            <i class="fas fa-chart-pie"></i>
+                        </div>
+                        <h3>Financial Overview</h3>
+                        <p>Financial statements and cash flow analysis</p>
+                        <button class="btn btn-primary" id="financialOverviewBtn">View Report</button>
+                    </div>
+                    
+                    <div class="report-card">
+                        <div class="report-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3>Performance Metrics</h3>
+                        <p>Key performance indicators and trends</p>
+                        <button class="btn btn-primary" id="performanceMetricsBtn">View Report</button>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="analytics-section">
+                    <h3 class="section-title">Advanced Analytics</h3>
+                    <div class="charts-grid">
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4>Loan Distribution by Type</h4>
+                                <select class="form-control" id="selectedPeriod">
+                                    <option value="monthly">Monthly</option>
+                                    <option value="quarterly">Quarterly</option>
+                                    <option value="yearly">Yearly</option>
+                                </select>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="loanDistributionChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4>Monthly Loan Performance</h4>
+                                <div class="chart-legend">
+                                    <div class="legend-item">
+                                        <span class="legend-color approved"></span>
+                                        Approved
+                                    </div>
+                                    <div class="legend-item">
+                                        <span class="legend-color pending"></span>
+                                        Pending
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="loanPerformanceChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-card full-width">
+                            <div class="chart-header">
+                                <h4>Member Growth Trend</h4>
+                                <select class="form-control" id="growthPeriod">
+                                    <option value="6m">Last 6 Months</option>
+                                    <option value="1y">Last 1 Year</option>
+                                    <option value="2y">Last 2 Years</option>
+                                </select>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="growthChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4>Repayment Status</h4>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="repaymentChart"></canvas>
+                            </div>
+                        </div>
+                        
+                        <div class="chart-card">
+                            <div class="chart-header">
+                                <h4>Loan Amount by Type</h4>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="loanTypeChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="quick-reports">
+                    <h3 class="section-title">Quick Reports</h3>
+                    <div class="quick-report-grid">
+                        <div class="quick-report-item" id="dailyReport">
+                            <i class="fas fa-calendar-day"></i>
+                            <span>Daily Summary</span>
+                        </div>
+                        <div class="quick-report-item" id="weeklyReport">
+                            <i class="fas fa-calendar-week"></i>
+                            <span>Weekly Report</span>
+                        </div>
+                        <div class="quick-report-item" id="monthlyReport">
+                            <i class="fas fa-calendar-alt"></i>
+                            <span>Monthly Report</span>
+                        </div>
+                        <div class="quick-report-item" id="customReport">
+                            <i class="fas fa-cog"></i>
+                            <span>Custom Report</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Modal Components -->
+                <div class="modal-overlay" id="loanSummaryModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>Loan Summary Report</h3>
+                            <button class="modal-close" id="closeLoanSummaryModal">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="report-details">
+                                <div class="report-section">
+                                    <h4>Portfolio Overview</h4>
+                                    <div class="stats-row">
+                                        <div class="stat-item">
+                                            <span class="stat-label">Total Loan Portfolio</span>
+                                            <span class="stat-value" id="totalLoanPortfolio">₱0</span>
+                                        </div>
+                                        <div class="stat-item">
+                                            <span class="stat-label">Active Loans</span>
+                                            <span class="stat-value" id="activeLoans">0</span>
+                                        </div>
+                                        <div class="stat-item">
+                                            <span class="stat-label">Average Loan Size</span>
+                                            <span class="stat-value" id="averageLoanSize">₱0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="report-section">
+                                    <h4>Performance Metrics</h4>
+                                    <div class="metrics-grid">
+                                        <div class="metric-card">
+                                            <div class="metric-value" id="modalRepaymentRate">0%</div>
+                                            <div class="metric-label">Repayment Rate</div>
+                                        </div>
+                                        <div class="metric-card">
+                                            <div class="metric-value" id="modalDelinquencyRate">0%</div>
+                                            <div class="metric-label">Delinquency Rate</div>
+                                        </div>
+                                        <div class="metric-card">
+                                            <div class="metric-value" id="modalPortfolioGrowth">0%</div>
+                                            <div class="metric-label">Portfolio Growth</div>
+                                        </div>
+                                        <div class="metric-card">
+                                            <div class="metric-value" id="modalCollectionEfficiency">0%</div>
+                                            <div class="metric-label">Collection Efficiency</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="report-section">
+                                    <h4>Loan Distribution</h4>
+                                    <div class="distribution-chart">
+                                        <canvas id="modalDistributionChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" id="downloadLoanSummary">
+                                <i class="fas fa-download"></i> Download PDF
+                            </button>
+                            <button class="btn btn-secondary" id="closeLoanSummaryBtn">Close</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay" id="memberStatsModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>Member Statistics Report</h3>
+                            <button class="modal-close" id="closeMemberStatsModal">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="report-details">
+                                <div class="report-section">
+                                    <h4>Member Overview</h4>
+                                    <div class="stats-row">
+                                        <div class="stat-item">
+                                            <span class="stat-label">Total Members</span>
+                                            <span class="stat-value" id="totalMembers">0</span>
+                                        </div>
+                                        <div class="stat-item">
+                                            <span class="stat-label">New This Month</span>
+                                            <span class="stat-value" id="newMembersThisMonth">0</span>
+                                        </div>
+                                        <div class="stat-item">
+                                            <span class="stat-label">Active Borrowers</span>
+                                            <span class="stat-value" id="activeBorrowers">0</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="report-section">
+                                    <h4>Demographics</h4>
+                                    <div class="demographics-grid">
+                                        <div class="demo-card">
+                                            <h5>Age Distribution</h5>
+                                            <div class="demo-list" id="ageDistribution">
+                                                <!-- Will be populated by JavaScript -->
+                                            </div>
+                                        </div>
+                                        <div class="demo-card">
+                                            <h5>Gender Distribution</h5>
+                                            <div class="demo-list" id="genderDistribution">
+                                                <!-- Will be populated by JavaScript -->
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="report-section">
+                                    <h4>Member Growth Trend</h4>
+                                    <div class="growth-chart">
+                                        <canvas id="modalGrowthChart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" id="downloadMemberStats">
+                                <i class="fas fa-download"></i> Download PDF
+                            </button>
+                            <button class="btn btn-secondary" id="closeMemberStatsBtn">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Menu configuration for Admin
+        const menuItems = [
+            { id: 'dashboard', text: 'Dashboard Overview', icon: 'fas fa-chart-line', url: '/DashboardOverview' },
+            { id: 'loans', text: 'Loan Management', icon: 'fas fa-file-invoice-dollar', url: '/LoanManagement' },
+            { id: 'members', text: 'Members Management', icon: 'fas fa-users', url: '/MembersManagement' },
+            { id: 'reports', text: 'Reports & Analytics', icon: 'fas fa-chart-bar', url: '/ReportsAnalytics' },
+            { id: 'savings', text: 'Savings & Capital', icon: 'fas fa-piggy-bank', url: '/SavingsCapital' },
+            { id: 'settings', text: 'System Settings', icon: 'fas fa-cogs', url: '/Settings' }
+        ];
+
+        // State
+        let darkMode = false;
+        let sidebarOpen = true;
+        let isMobile = false;
+
+        // DOM Elements
+        const dashboardContainer = document.querySelector('.dashboard-container');
+        const menuToggle = document.getElementById('menuToggle');
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        const sidebarMenu = document.getElementById('sidebarMenu');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const notificationList = document.getElementById('notificationList');
+        const notificationBadge = document.getElementById('notificationBadge');
+        const sidebarLogout = document.getElementById('sidebarLogout');
+
+        // Reports & Analytics elements
+        const searchQuery = document.getElementById('searchQuery');
+        const searchBtn = document.getElementById('searchBtn');
+        const generateReportBtn = document.getElementById('generateReportBtn');
+        const exportDataBtn = document.getElementById('exportDataBtn');
+        const totalLoans = document.getElementById('totalLoans');
+        const activeMembers = document.getElementById('activeMembers');
+        const repaymentRate = document.getElementById('repaymentRate');
+        const delinquencyRate = document.getElementById('delinquencyRate');
+        const portfolioGrowth = document.getElementById('portfolioGrowth');
+        const memberGrowth = document.getElementById('memberGrowth');
+        const repaymentTrend = document.getElementById('repaymentTrend');
+        const delinquencyTrend = document.getElementById('delinquencyTrend');
+        const loanSummaryBtn = document.getElementById('loanSummaryBtn');
+        const memberStatsBtn = document.getElementById('memberStatsBtn');
+        const financialOverviewBtn = document.getElementById('financialOverviewBtn');
+        const performanceMetricsBtn = document.getElementById('performanceMetricsBtn');
+        const selectedPeriod = document.getElementById('selectedPeriod');
+        const growthPeriod = document.getElementById('growthPeriod');
+        const dailyReport = document.getElementById('dailyReport');
+        const weeklyReport = document.getElementById('weeklyReport');
+        const monthlyReport = document.getElementById('monthlyReport');
+        const customReport = document.getElementById('customReport');
+        const loanSummaryModal = document.getElementById('loanSummaryModal');
+        const memberStatsModal = document.getElementById('memberStatsModal');
+        const closeLoanSummaryModal = document.getElementById('closeLoanSummaryModal');
+        const closeMemberStatsModal = document.getElementById('closeMemberStatsModal');
+        const closeLoanSummaryBtn = document.getElementById('closeLoanSummaryBtn');
+        const closeMemberStatsBtn = document.getElementById('closeMemberStatsBtn');
+        const totalLoanPortfolio = document.getElementById('totalLoanPortfolio');
+        const activeLoans = document.getElementById('activeLoans');
+        const averageLoanSize = document.getElementById('averageLoanSize');
+        const modalRepaymentRate = document.getElementById('modalRepaymentRate');
+        const modalDelinquencyRate = document.getElementById('modalDelinquencyRate');
+        const modalPortfolioGrowth = document.getElementById('modalPortfolioGrowth');
+        const modalCollectionEfficiency = document.getElementById('modalCollectionEfficiency');
+        const totalMembers = document.getElementById('totalMembers');
+        const newMembersThisMonth = document.getElementById('newMembersThisMonth');
+        const activeBorrowers = document.getElementById('activeBorrowers');
+        const ageDistribution = document.getElementById('ageDistribution');
+        const genderDistribution = document.getElementById('genderDistribution');
+        const downloadLoanSummary = document.getElementById('downloadLoanSummary');
+        const downloadMemberStats = document.getElementById('downloadMemberStats');
+
+        // Initialize the navigation
+        function initNavigation() {
+            loadMenuItems();
+            loadUserInfo();
+            loadNotifications();
+            setupEventListeners();
+            checkScreenSize();
+            setActiveMenu();
+            
+            if (!isMobile) {
+                sidebar.classList.remove('collapsed');
+                mainContent.classList.remove('sidebar-collapsed');
+            }
+        }
+
+        // Load user information
+        function loadUserInfo() {
+            // Mock admin data
+            const adminData = {
+                name: "Admin User",
+                memberId: "ADMIN-001",
+                initials: "AU"
+            };
+            
+            // Update navbar avatar
+            document.getElementById('userAvatarNavbar').textContent = adminData.initials;
+            
+            // Update sidebar user info
+            document.getElementById('sidebarAvatarInitials').textContent = adminData.initials;
+            document.getElementById('sidebarUserName').textContent = adminData.name;
+            document.getElementById('sidebarMemberId').textContent = adminData.memberId;
+            
+            // Update collapsed sidebar user info
+            document.getElementById('collapsedAvatarInitials').textContent = adminData.initials;
+            document.getElementById('tooltipUserName').textContent = adminData.name;
+            document.getElementById('tooltipMemberId').textContent = adminData.memberId;
+        }
+
+        // Load menu items
+        function loadMenuItems() {
+            sidebarMenu.innerHTML = '';
+            menuItems.forEach(item => {
+                const li = document.createElement('li');
+                li.dataset.id = item.id;
+                li.innerHTML = `
+                    <a href="${item.url}" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.75rem; width: 100%;">
+                        <span class="menu-icon">
+                            <i class="${item.icon}"></i>
+                        </span>
+                        <span class="menu-text">${item.text}</span>
+                        <div class="tooltip">${item.text}</div>
+                    </a>
+                `;
+                sidebarMenu.appendChild(li);
+            });
+        }
+
+        // Load notifications dynamically
+        function loadNotifications() {
+            // Mock notifications data for admin
+            const notifications = [
+                {
+                    id: 1,
+                    title: "New Loan Application",
+                    message: "A new loan application requires your review.",
+                    type: "info",
+                    is_read: false,
+                    created_date: "30 minutes ago"
+                },
+                {
+                    id: 2,
+                    title: "System Update Available",
+                    message: "A new system update is ready for installation.",
+                    type: "warning",
+                    is_read: false,
+                    created_date: "2 hours ago"
+                },
+                {
+                    id: 3,
+                    title: "Monthly Report Generated",
+                    message: "The monthly financial report has been generated.",
+                    type: "success",
+                    is_read: true,
+                    created_date: "1 day ago"
+                },
+                {
+                    id: 4,
+                    title: "Member Registration",
+                    message: "5 new members registered today.",
+                    type: "info",
+                    is_read: false,
+                    created_date: "3 hours ago"
+                }
+            ];
+            
+            updateNotificationsUI(notifications);
+        }
+
+        function updateNotificationsUI(notifications) {
+            notificationList.innerHTML = '';
+            
+            const unreadCount = notifications.filter(n => !n.is_read).length;
+            
+            if (unreadCount > 0) {
+                notificationBadge.textContent = unreadCount;
+                notificationBadge.classList.remove('hidden');
+            } else {
+                notificationBadge.classList.add('hidden');
+            }
+            
+            if (notifications.length === 0) {
+                notificationList.innerHTML = '<div class="notification-item"><div class="notification-content"><div class="notification-title">No notifications</div></div></div>';
+                return;
+            }
+            
+            notifications.forEach(notification => {
+                const notificationItem = document.createElement('div');
+                notificationItem.className = `notification-item ${!notification.is_read ? 'unread' : ''}`;
+                notificationItem.dataset.id = notification.id;
+                
+                const iconClass = getNotificationIcon(notification.type);
+                
+                notificationItem.innerHTML = `
+                    <div class="notification-icon">
+                        <i class="${iconClass}"></i>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">${notification.title}</div>
+                        <div class="notification-message">${notification.message}</div>
+                        <div class="notification-time">${notification.created_date}</div>
+                    </div>
+                `;
+                
+                notificationItem.addEventListener('click', () => markNotificationAsRead(notification.id));
+                notificationList.appendChild(notificationItem);
+            });
+        }
+
+        function getNotificationIcon(notificationType) {
+            const icons = {
+                'info': 'fas fa-info-circle',
+                'warning': 'fas fa-exclamation-triangle',
+                'success': 'fas fa-check-circle',
+                'error': 'fas fa-times-circle'
+            };
+            return icons[notificationType] || 'fas fa-bell';
+        }
+
+        function markNotificationAsRead(notificationId) {
+            console.log(`Marking notification ${notificationId} as read`);
+            // In a real application, you would make an API call here
+            loadNotifications(); // Refresh notifications
+        }
+
+        function markAllNotificationsAsRead() {
+            console.log("Marking all notifications as read");
+            // In a real application, you would make an API call here
+            loadNotifications(); // Refresh notifications
+        }
+
+        // Set active menu based on current URL
+        function setActiveMenu() {
+            const currentPath = window.location.pathname;
+            let activeMenuId = 'reports';
+            
+            const urlToMenuMap = {
+                '/DashboardOverview': 'dashboard',
+                '/LoanManagement': 'loans',
+                '/MembersManagement': 'members',
+                '/ReportsAnalytics': 'reports',
+                '/SavingsCapital': 'savings',
+                '/Settings': 'settings'
+            };
+            
+            // Extract filename from path
+            const pathParts = currentPath.split('/');
+            const fileName = pathParts[pathParts.length - 1];
+            
+            activeMenuId = urlToMenuMap['/' + fileName] || 'reports';
+
+            // Update active state in sidebar
+            document.querySelectorAll('#sidebarMenu li').forEach(li => {
+                if (li.dataset.id === activeMenuId) {
+                    li.classList.add('active');
+                } else {
+                    li.classList.remove('active');
+                }
+            });
+        }
+
+        // Toggle sidebar
+        function toggleSidebar() {
+            sidebarOpen = !sidebarOpen;
+            
+            if (isMobile) {
+                sidebar.classList.toggle('mobile-open', sidebarOpen);
+                mainContent.classList.toggle('sidebar-open', sidebarOpen);
+            } else {
+                sidebar.classList.toggle('collapsed', !sidebarOpen);
+                mainContent.classList.toggle('sidebar-collapsed', !sidebarOpen);
+                
+                // Toggle user profile display
+                const sidebarUserProfile = document.getElementById('sidebarUserProfile');
+                const sidebarUserProfileCollapsed = document.getElementById('sidebarUserProfileCollapsed');
+                
+                if (sidebarOpen) {
+                    sidebarUserProfile.style.display = 'flex';
+                    sidebarUserProfileCollapsed.style.display = 'none';
+                } else {
+                    sidebarUserProfile.style.display = 'none';
+                    sidebarUserProfileCollapsed.style.display = 'flex';
+                }
+            }
+        }
+
+        // Toggle dark mode
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            dashboardContainer.classList.toggle('dark-mode', darkMode);
+            darkModeToggle.querySelector('i').className = darkMode ? 'fas fa-sun' : 'fas fa-moon';
+            localStorage.setItem('darkMode', darkMode);
+        }
+
+        // Check screen size
+        function checkScreenSize() {
+            const width = window.innerWidth;
+            isMobile = width < 768;
+            
+            sidebar.classList.toggle('mobile', isMobile);
+            mainContent.classList.toggle('mobile', isMobile);
+            
+            if (isMobile) {
+                sidebarOpen = false;
+                sidebar.classList.remove('mobile-open');
+                mainContent.classList.remove('sidebar-open');
+            } else {
+                sidebarOpen = true;
+                sidebar.classList.remove('collapsed');
+                mainContent.classList.remove('sidebar-collapsed');
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Menu toggle
+            menuToggle.addEventListener('click', toggleSidebar);
+
+            // Dark mode toggle
+            darkModeToggle.addEventListener('click', toggleDarkMode);
+
+            // Notification toggle
+            document.getElementById('notificationsToggle').addEventListener('click', (e) => {
+                e.stopPropagation();
+                notificationDropdown.classList.toggle('show');
+                profileDropdown.classList.remove('show');
+            });
+
+            // Mark all as read
+            document.getElementById('markAllRead').addEventListener('click', (e) => {
+                e.stopPropagation();
+                markAllNotificationsAsRead();
+            });
+
+            // Profile toggle
+            document.getElementById('userAvatarNavbar').addEventListener('click', (e) => {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('show');
+                notificationDropdown.classList.remove('show');
+            });
+
+            // Sidebar logout button
+            sidebarLogout.addEventListener('click', () => {
+                console.log("Admin logging out...");
+                // In a real application, you would redirect to logout endpoint
+                alert("Admin logout functionality would be implemented here");
+            });
+
+            // Navbar logout button
+            document.getElementById('logoutBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                console.log("Admin logging out...");
+                // In a real application, you would redirect to logout endpoint
+                alert("Admin logout functionality would be implemented here");
+            });
+
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', () => {
+                notificationDropdown.classList.remove('show');
+                profileDropdown.classList.remove('show');
+            });
+
+            // Prevent dropdowns from closing when clicking inside them
+            [notificationDropdown, profileDropdown].forEach(dropdown => {
+                dropdown.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                });
+            });
+
+            // Window resize
+            window.addEventListener('resize', checkScreenSize);
+
+            // Refresh notifications every 30 seconds
+            setInterval(loadNotifications, 30000);
+
+            // Reports & Analytics event listeners
+            searchBtn.addEventListener('click', () => {
+                const query = searchQuery.value;
+                alert(`Searching for: ${query}`);
+            });
+
+            generateReportBtn.addEventListener('click', generateReport);
+            exportDataBtn.addEventListener('click', exportData);
+            loanSummaryBtn.addEventListener('click', viewLoanSummaryReport);
+            memberStatsBtn.addEventListener('click', viewMemberStatistics);
+            financialOverviewBtn.addEventListener('click', () => {
+                alert('Financial Overview report would open here');
+            });
+            performanceMetricsBtn.addEventListener('click', () => {
+                alert('Performance Metrics report would open here');
+            });
+
+            // Quick reports
+            dailyReport.addEventListener('click', () => generateQuickReport('daily'));
+            weeklyReport.addEventListener('click', () => generateQuickReport('weekly'));
+            monthlyReport.addEventListener('click', () => generateQuickReport('monthly'));
+            customReport.addEventListener('click', () => generateQuickReport('custom'));
+
+            // Modal controls
+            closeLoanSummaryModal.addEventListener('click', () => closeModal(loanSummaryModal));
+            closeMemberStatsModal.addEventListener('click', () => closeModal(memberStatsModal));
+            closeLoanSummaryBtn.addEventListener('click', () => closeModal(loanSummaryModal));
+            closeMemberStatsBtn.addEventListener('click', () => closeModal(memberStatsModal));
+
+            // Download buttons
+            downloadLoanSummary.addEventListener('click', () => downloadReport('loan-summary'));
+            downloadMemberStats.addEventListener('click', () => downloadReport('member-stats'));
+
+            // Chart controls
+            selectedPeriod.addEventListener('change', updateCharts);
+            growthPeriod.addEventListener('change', updateGrowthChart);
+
+            // Close modals when clicking outside
+            document.querySelectorAll('.modal-overlay').forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        closeModal(modal);
+                    }
+                });
+            });
+        }
+
+        // Load saved dark mode preference
+        function loadDarkModePreference() {
+            const savedDarkMode = localStorage.getItem('darkMode');
+            if (savedDarkMode === 'true') {
+                darkMode = true;
+                dashboardContainer.classList.add('dark-mode');
+                darkModeToggle.querySelector('i').className = 'fas fa-sun';
+            }
+        }
+
+        // Reports & Analytics functionality
+        // Application state
+        const state = {
+            searchQuery: '',
+            selectedPeriod: 'monthly',
+            growthPeriod: '1y',
+            totalLoans: 0,
+            activeMembers: 0,
+            repaymentRate: 0,
+            delinquencyRate: 0,
+            portfolioGrowth: 0,
+            memberGrowth: 0,
+            repaymentTrend: 0,
+            delinquencyTrend: 0,
+            totalLoanPortfolio: 0,
+            activeLoans: 0,
+            averageLoanSize: 0,
+            collectionEfficiency: 0,
+            totalMembers: 0,
+            newMembersThisMonth: 0,
+            activeBorrowers: 0,
+            ageDistribution: {},
+            genderDistribution: {}
+        };
+
+        // Chart instances
+        let chartInstances = {
+            loanDistribution: null,
+            loanPerformance: null,
+            growth: null,
+            repayment: null,
+            loanType: null,
+            modalDistribution: null,
+            modalGrowth: null
+        };
+
+        // Utility functions
+        const formatCurrency = (amount) => {
+            return '₱' + amount.toLocaleString();
+        };
+
+        const formatPercentage = (value) => {
+            return value.toFixed(1) + '%';
+        };
+
+        // Data initialization
+        const initializeData = () => {
+            // Sample data for demonstration
+            state.totalLoans = 12500000;
+            state.activeMembers = 342;
+            state.repaymentRate = 94.5;
+            state.delinquencyRate = 2.3;
+            state.portfolioGrowth = 12.5;
+            state.memberGrowth = 8.2;
+            state.repaymentTrend = 1.2;
+            state.delinquencyTrend = -0.5;
+            state.totalLoanPortfolio = 15600000;
+            state.activeLoans = 287;
+            state.averageLoanSize = 54300;
+            state.collectionEfficiency = 96.8;
+            state.totalMembers = 512;
+            state.newMembersThisMonth = 28;
+            state.activeBorrowers = 342;
+            
+            state.ageDistribution = {
+                '18-25': 15,
+                '26-35': 32,
+                '36-45': 28,
+                '46-55': 18,
+                '56+': 7
+            };
+            
+            state.genderDistribution = {
+                'Male': 58,
+                'Female': 42
+            };
+            
+            updateReportsUI();
+        };
+
+        // UI update functions
+        const updateReportsUI = () => {
+            // Update stats
+            totalLoans.textContent = formatCurrency(state.totalLoans);
+            activeMembers.textContent = state.activeMembers.toLocaleString();
+            repaymentRate.textContent = formatPercentage(state.repaymentRate);
+            delinquencyRate.textContent = formatPercentage(state.delinquencyRate);
+            portfolioGrowth.innerHTML = `<i class="fas fa-arrow-up"></i> ${formatPercentage(state.portfolioGrowth)}`;
+            memberGrowth.innerHTML = `<i class="fas fa-arrow-up"></i> ${formatPercentage(state.memberGrowth)}`;
+            repaymentTrend.innerHTML = `<i class="fas fa-arrow-up"></i> ${formatPercentage(state.repaymentTrend)}`;
+            delinquencyTrend.innerHTML = `<i class="fas fa-arrow-down"></i> ${formatPercentage(state.delinquencyTrend)}`;
+            
+            // Update modal content
+            totalLoanPortfolio.textContent = formatCurrency(state.totalLoanPortfolio);
+            activeLoans.textContent = state.activeLoans.toLocaleString();
+            averageLoanSize.textContent = formatCurrency(state.averageLoanSize);
+            modalRepaymentRate.textContent = formatPercentage(state.repaymentRate);
+            modalDelinquencyRate.textContent = formatPercentage(state.delinquencyRate);
+            modalPortfolioGrowth.textContent = formatPercentage(state.portfolioGrowth);
+            modalCollectionEfficiency.textContent = formatPercentage(state.collectionEfficiency);
+            totalMembers.textContent = state.totalMembers.toLocaleString();
+            newMembersThisMonth.textContent = state.newMembersThisMonth.toLocaleString();
+            activeBorrowers.textContent = state.activeBorrowers.toLocaleString();
+            
+            // Update demographics
+            updateDemographics();
+        };
+
+        const updateDemographics = () => {
+            // Age distribution
+            ageDistribution.innerHTML = '';
+            Object.entries(state.ageDistribution).forEach(([age, percentage]) => {
+                const item = document.createElement('div');
+                item.className = 'demo-item';
+                item.innerHTML = `
+                    <span>${age}</span>
+                    <span>${percentage}%</span>
+                `;
+                ageDistribution.appendChild(item);
+            });
+            
+            // Gender distribution
+            genderDistribution.innerHTML = '';
+            Object.entries(state.genderDistribution).forEach(([gender, percentage]) => {
+                const item = document.createElement('div');
+                item.className = 'demo-item';
+                item.innerHTML = `
+                    <span>${gender}</span>
+                    <span>${percentage}%</span>
+                `;
+                genderDistribution.appendChild(item);
+            });
+        };
+
+        // Chart functions
+        const getChartColors = () => {
+            return {
+                primary: darkMode ? '#e53e3e' : '#8B0000',
+                primaryLight: darkMode ? '#fc8181' : '#b22222',
+                success: darkMode ? '#68d391' : '#38a169',
+                warning: '#dd6b20',
+                info: '#3182ce',
+                danger: '#e53e3e',
+                background: darkMode ? '#2d3748' : '#ffffff',
+                text: darkMode ? '#f7fafc' : '#2d3748'
+            };
+        };
+
+        const initializeCharts = () => {
+            const colors = getChartColors();
+            
+            // Destroy existing charts
+            Object.values(chartInstances).forEach(chart => {
+                if (chart) chart.destroy();
+            });
+            
+            // Initialize charts
+            initializeLoanDistributionChart(colors);
+            initializeLoanPerformanceChart(colors);
+            initializeGrowthChart(colors);
+            initializeRepaymentChart(colors);
+            initializeLoanTypeChart(colors);
+        };
+
+        const initializeLoanDistributionChart = (colors) => {
+            const ctx = document.getElementById('loanDistributionChart').getContext('2d');
+            
+            chartInstances.loanDistribution = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Personal', 'Business', 'Education', 'Emergency', 'Housing'],
+                    datasets: [{
+                        data: [35, 25, 20, 15, 5],
+                        backgroundColor: [
+                            colors.primary,
+                            colors.success,
+                            colors.info,
+                            colors.warning,
+                            colors.primaryLight
+                        ],
+                        borderWidth: 2,
+                        borderColor: colors.background
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: colors.text,
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        };
+
+        const initializeLoanPerformanceChart = (colors) => {
+            const ctx = document.getElementById('loanPerformanceChart').getContext('2d');
+            
+            chartInstances.loanPerformance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [
+                        {
+                            label: 'Approved',
+                            data: [65, 59, 80, 81, 56, 72],
+                            backgroundColor: colors.success,
+                            borderColor: colors.success,
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Pending',
+                            data: [28, 48, 40, 19, 36, 27],
+                            backgroundColor: colors.warning,
+                            borderColor: colors.warning,
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            grid: {
+                                color: darkMode ? '#4a5568' : '#e2e8f0'
+                            },
+                            ticks: {
+                                color: colors.text
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: darkMode ? '#4a5568' : '#e2e8f0'
+                            },
+                            ticks: {
+                                color: colors.text
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        };
+
+        const initializeGrowthChart = (colors) => {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            
+            chartInstances.growth = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Member Growth',
+                        data: [280, 300, 320, 340, 360, 380, 400],
+                        borderColor: colors.primary,
+                        backgroundColor: colors.primary + '20',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            grid: {
+                                color: darkMode ? '#4a5568' : '#e2e8f0'
+                            },
+                            ticks: {
+                                color: colors.text
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: darkMode ? '#4a5568' : '#e2e8f0'
+                            },
+                            ticks: {
+                                color: colors.text
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: colors.text
+                            }
+                        }
+                    }
+                }
+            });
+        };
+
+        const initializeRepaymentChart = (colors) => {
+            const ctx = document.getElementById('repaymentChart').getContext('2d');
+            
+            chartInstances.repayment = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['On Time', 'Late', 'Default'],
+                    datasets: [{
+                        data: [85, 12, 3],
+                        backgroundColor: [
+                            colors.success,
+                            colors.warning,
+                            colors.danger
+                        ],
+                        borderWidth: 2,
+                        borderColor: colors.background
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: colors.text,
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        };
+
+        const initializeLoanTypeChart = (colors) => {
+            const ctx = document.getElementById('loanTypeChart').getContext('2d');
+            
+            chartInstances.loanType = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Personal', 'Business', 'Education', 'Emergency'],
+                    datasets: [{
+                        label: 'Average Amount',
+                        data: [25000, 75000, 45000, 15000],
+                        backgroundColor: colors.primary,
+                        borderColor: colors.primary,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            grid: {
+                                color: darkMode ? '#4a5568' : '#e2e8f0'
+                            },
+                            ticks: {
+                                color: colors.text
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: darkMode ? '#4a5568' : '#e2e8f0'
+                            },
+                            ticks: {
+                                color: colors.text
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        };
+
+        // Modal chart functions
+        const initializeModalDistributionChart = () => {
+            const ctx = document.getElementById('modalDistributionChart').getContext('2d');
+            const colors = getChartColors();
+            
+            if (chartInstances.modalDistribution) {
+                chartInstances.modalDistribution.destroy();
+            }
+            
+            chartInstances.modalDistribution = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['Personal', 'Business', 'Education', 'Emergency', 'Housing'],
+                    datasets: [{
+                        data: [35, 25, 20, 15, 5],
+                        backgroundColor: [
+                            colors.primary,
+                            colors.success,
+                            colors.info,
+                            colors.warning,
+                            colors.primaryLight
+                        ],
+                        borderWidth: 2,
+                        borderColor: colors.background
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                color: colors.text,
+                                font: {
+                                    size: 11
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        };
+
+        const initializeModalGrowthChart = () => {
+            const ctx = document.getElementById('modalGrowthChart').getContext('2d');
+            const colors = getChartColors();
+            
+            if (chartInstances.modalGrowth) {
+                chartInstances.modalGrowth.destroy();
+            }
+            
+            chartInstances.modalGrowth = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
+                    datasets: [{
+                        label: 'Member Count',
+                        data: [450, 470, 480, 490, 500, 510, 520],
+                        borderColor: colors.primary,
+                        backgroundColor: colors.primary + '20',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            grid: {
+                                color: darkMode ? '#4a5568' : '#e2e8f0'
+                            },
+                            ticks: {
+                                color: colors.text
+                            }
+                        },
+                        y: {
+                            grid: {
+                                color: darkMode ? '#4a5568' : '#e2e8f0'
+                            },
+                            ticks: {
+                                color: colors.text
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: colors.text
+                            }
+                        }
+                    }
+                }
+            });
+        };
+
+        // Event handlers
+        const generateReport = () => {
+            alert('Generating comprehensive report...');
+        };
+
+        const exportData = () => {
+            alert('Exporting data to CSV format...');
+        };
+
+        const generateQuickReport = (type) => {
+            alert(`Generating ${type} report...`);
+        };
+
+        const viewLoanSummaryReport = () => {
+            loanSummaryModal.classList.add('active');
+            setTimeout(() => {
+                initializeModalDistributionChart();
+            }, 100);
+        };
+
+        const viewMemberStatistics = () => {
+            memberStatsModal.classList.add('active');
+            setTimeout(() => {
+                initializeModalGrowthChart();
+            }, 100);
+        };
+
+        const closeModal = (modal) => {
+            modal.classList.remove('active');
+        };
+
+        const downloadReport = (type) => {
+            alert(`Downloading ${type} report as PDF...`);
+        };
+
+        const updateCharts = () => {
+            state.selectedPeriod = selectedPeriod.value;
+            initializeCharts();
+        };
+
+        const updateGrowthChart = () => {
+            state.growthPeriod = growthPeriod.value;
+            initializeGrowthChart(getChartColors());
+        };
+
+        // Initialize application
+        const init = () => {
+            loadDarkModePreference();
+            initNavigation();
+            initializeData();
+            initializeCharts();
+        };
+
+        // Start the application when DOM is loaded
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>

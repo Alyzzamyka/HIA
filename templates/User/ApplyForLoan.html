@@ -1,0 +1,1705 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIAns CLMS - Apply for Loan</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <style>
+        /* REMOVE ALL WHITE SPACES - ADD THESE FIRST */
+        body {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        :root {
+            --maroon-primary: #8B0000;
+            --maroon-dark: #5a0000;
+            --maroon-light: #a52a2a;
+            --maroon-button-bg: #8B0000;
+            --maroon-button-hover: #b22222;
+            --maroon-text: #8B0000;
+            --maroon-border: #8B0000;
+            --maroon-badge: #8B0000;
+            
+            --green-primary: #22543d;
+            --green-light: #38a169;
+            --green-bg: #c6f6d5;
+            --green-text: #22543d;
+            
+            --bg-primary: #fdf6e3;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #2d3748;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --border-color: #e2e8f0;
+            
+            --dark-gold: #B8860B;
+            --dark-gold-light: rgba(184, 134, 11, 0.05);
+            
+            /* Sidebar variables to match your navbar */
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 70px;
+            --navbar-height: 60px;
+        }
+
+        .dark-mode {
+            --maroon-primary: #D4AF37;
+            --maroon-dark: #c53030;
+            --maroon-light: #fc8181;
+            --maroon-button-bg: #e53e3e;
+            --maroon-button-hover: #c53030;
+            --maroon-text: #e53e3e;
+            --maroon-border: #e53e3e;
+            --maroon-badge: #e53e3e;
+            
+            --green-primary: #68d391;
+            --green-light: #9ae6b4;
+            --green-bg: #22543d;
+            --green-text: #68d391;
+            
+            --bg-primary: #1a202c;
+            --bg-secondary: #2d3748;
+            --bg-card: #2d3748;
+            --text-primary: #f7fafc;
+            --text-secondary: #e2e8f0;
+            --text-muted: #a0aec0;
+            --border-color: #4a5568;
+            
+            --dark-gold: #D4AF37;
+            --dark-gold-light: rgba(212, 175, 55, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            padding: 0;
+            min-height: 100vh;
+            width: 100vw;
+        }
+
+        /* Main Content Wrapper - FIXED POSITIONING */
+        .main-content-wrapper {
+            min-height: 100vh;
+            background-color: var(--bg-primary);
+            transition: all 0.3s ease;
+            margin-top: var(--navbar-height);
+            width: 100vw;
+        }
+
+        /* Desktop - Sidebar Expanded */
+        .main-content-wrapper.sidebar-expanded {
+            margin-left: var(--sidebar-width);
+            width: calc(100vw - var(--sidebar-width));
+        }
+
+        /* Desktop - Sidebar Collapsed */
+        .main-content-wrapper.sidebar-collapsed {
+            margin-left: var(--sidebar-collapsed-width);
+            width: calc(100vw - var(--sidebar-collapsed-width));
+        }
+
+        /* Mobile - No Sidebar */
+        .main-content-wrapper.sidebar-mobile {
+            margin-left: 0;
+            width: 100vw;
+            transform: translateX(0);
+        }
+
+        /* Mobile - Sidebar Open */
+        .main-content-wrapper.sidebar-mobile-open {
+            margin-left: 280px;
+            width: calc(100vw - 280px);
+            transform: translateX(280px);
+        }
+
+        .apply-loan {
+            max-width: 1000px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .page-header h3 {
+            color: var(--text-primary);
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .page-header h3 i {
+            color: var(--maroon-primary);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn-icon {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+            padding: 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+        }
+
+        .btn-icon:hover {
+            background: var(--maroon-primary);
+            color: white;
+            border-color: var(--maroon-primary);
+        }
+
+        .application-steps {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+
+        .application-steps::before {
+            content: '';
+            position: absolute;
+            top: 20px;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: var(--border-color);
+            z-index: 1;
+        }
+
+        .step {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 2;
+            flex: 1;
+        }
+
+        .step-number {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--bg-secondary);
+            border: 2px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .step.active .step-number {
+            background: var(--maroon-primary);
+            border-color: var(--maroon-primary);
+            color: white;
+        }
+
+        .step.completed .step-number {
+            background: var(--green-primary);
+            border-color: var(--green-primary);
+            color: white;
+        }
+
+        .step.completed .step-number::after {
+            content: '✓';
+        }
+
+        .step-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .step.active .step-label {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .application-form {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+
+        .form-step {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .step-title {
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .step-title i {
+            color: var(--maroon-primary);
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .form-label i {
+            color: var(--maroon-primary);
+            width: 16px;
+        }
+
+        .form-control {
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: border-color 0.3s ease;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--maroon-primary);
+            box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.1);
+        }
+
+        .fixed-display {
+            padding: 0.75rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.9rem;
+            min-height: 44px;
+            display: flex;
+            align-items: center;
+        }
+
+        .fixed-value {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .fixed-placeholder {
+            color: var(--text-muted);
+            font-style: italic;
+        }
+
+        .amount-range {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+            font-weight: 500;
+        }
+
+        .form-hint {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+            font-style: italic;
+        }
+
+        .char-counter {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-align: right;
+            margin-top: 0.25rem;
+        }
+
+        .calculation-preview {
+            background: var(--bg-secondary);
+            padding: 1.25rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            margin-top: 1rem;
+        }
+
+        .preview-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .preview-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .preview-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .preview-item:last-child {
+            border-bottom: none;
+        }
+
+        .preview-item.total {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 1rem;
+            border-top: 2px solid var(--border-color);
+            margin-top: 0.5rem;
+            padding-top: 1rem;
+        }
+
+        .step-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .btn-primary {
+            background: var(--maroon-button-bg);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: background 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--maroon-button-hover);
+        }
+
+        .btn-primary:disabled {
+            background: var(--border-color);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .btn-outline {
+            background: var(--bg-card);
+            color: var(--maroon-text);
+            border: 1px solid var(--maroon-border);
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-outline:hover {
+            background: var(--maroon-button-bg);
+            color: white;
+            border-color: var(--maroon-button-bg);
+        }
+
+        .review-section {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .review-card, .calculation-card {
+            background: var(--bg-secondary);
+            padding: 1.25rem;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--maroon-primary);
+        }
+
+        .review-card.dark-gold-border,
+        .calculation-card.dark-gold-border {
+            border-left: 4px solid #B8860B !important;
+            background: rgba(184, 134, 11, 0.05) !important;
+        }
+
+        .dark-gold-text {
+            color: #B8860B !important;
+            font-weight: 700 !important;
+        }
+
+        .review-title, .calculation-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            font-size: 1rem;
+        }
+
+        .review-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .review-item:last-child {
+            border-bottom: none;
+        }
+
+        .review-item span:first-child {
+            color: var(--text-muted);
+        }
+
+        .review-item span:last-child {
+            color: var(--text-primary);
+            font-weight: 500;
+            text-align: right;
+            max-width: 60%;
+        }
+
+        .calculation-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+        }
+
+        .calculation-item:last-child {
+            border-bottom: none;
+        }
+
+        .calculation-item.total {
+            font-weight: 700;
+            color: var(--text-primary);
+            font-size: 1rem;
+            border-top: 2px solid var(--border-color);
+            margin-top: 0.5rem;
+            padding-top: 1rem;
+        }
+
+        .agreement-section {
+            margin-top: 1rem;
+        }
+
+        .agreement-checkbox {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+            cursor: pointer;
+        }
+
+        .agreement-checkbox input {
+            display: none;
+        }
+
+        .checkmark {
+            width: 18px;
+            height: 18px;
+            border: 2px solid var(--border-color);
+            border-radius: 3px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-top: 0.1rem;
+            transition: all 0.3s ease;
+        }
+
+        .agreement-checkbox input:checked + .checkmark {
+            background: var(--maroon-primary);
+            border-color: var(--maroon-primary);
+        }
+
+        .agreement-checkbox input:checked + .checkmark::after {
+            content: '✓';
+            color: white;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .terms-link {
+            color: var(--maroon-text);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .terms-link:hover {
+            text-decoration: underline;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            z-index: 1000;
+            padding: 1rem;
+            padding-top: 4rem;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            margin-top: 2rem;
+        }
+
+        .eligibility-modal {
+            max-width: 600px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .modal-header h4 {
+            margin: 0;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-close:hover {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 1.25rem;
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            padding: 1.25rem;
+            border-top: 1px solid var(--border-color);
+            flex-shrink: 0;
+        }
+
+        .eligibility-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .eligibility-section {
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border-radius: 6px;
+            border-left: 4px solid var(--maroon-primary);
+        }
+
+        .eligibility-title {
+            color: var(--maroon-primary);
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .requirements-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .requirements-list li {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--text-primary);
+            font-size: 0.85rem;
+        }
+
+        .requirements-list li:last-child {
+            border-bottom: none;
+        }
+
+        .requirements-list li i {
+            color: var(--green-primary);
+            font-size: 0.9rem;
+            min-width: 16px;
+        }
+
+        .documents-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .document-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            background: var(--bg-card);
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .document-item:hover {
+            border-color: var(--maroon-primary);
+            transform: translateX(4px);
+        }
+
+        .document-item i {
+            color: var(--maroon-primary);
+            font-size: 1rem;
+            min-width: 20px;
+        }
+
+        .loan-limits {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .limit-item {
+            padding: 0.75rem;
+            background: var(--bg-card);
+            border-radius: 4px;
+            border: 1px solid var(--border-color);
+            text-align: center;
+        }
+
+        .limit-type {
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 0.8rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .limit-amount {
+            color: var(--maroon-primary);
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        @media (max-width: 768px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .header-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .application-steps {
+                flex-direction: column;
+                gap: 1rem;
+                align-items: flex-start;
+            }
+
+            .application-steps::before {
+                display: none;
+            }
+
+            .step {
+                flex-direction: row;
+                gap: 1rem;
+                width: 100%;
+            }
+
+            .step-label {
+                text-align: left;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .step-actions {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .btn-primary, .btn-outline {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .review-item {
+                flex-direction: column;
+                gap: 0.25rem;
+            }
+
+            .review-item span:last-child {
+                max-width: 100%;
+                text-align: left;
+            }
+
+            .loan-limits {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .apply-loan {
+                padding: 1rem;
+            }
+
+            .application-form {
+                padding: 1rem;
+            }
+
+            .modal-content {
+                width: 95%;
+                margin: 0.5rem;
+            }
+
+            .step-title {
+                font-size: 1.1rem;
+            }
+
+            .review-card, .calculation-card {
+                padding: 1rem;
+            }
+
+            .calculation-preview {
+                padding: 1rem;
+            }
+
+            .step-number {
+                width: 35px;
+                height: 35px;
+                font-size: 0.9rem;
+            }
+
+            .btn-primary, .btn-outline {
+                padding: 0.75rem 1rem;
+                font-size: 0.85rem;
+            }
+
+            .modal-header,
+            .modal-body,
+            .modal-footer {
+                padding: 1rem;
+            }
+
+            .eligibility-section {
+                padding: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Your Navbar Include -->
+    {% include "User/Navbar.html" %}
+
+    <!-- Main Content Wrapper -->
+    <div class="main-content-wrapper" id="mainContentWrapper">
+        <div class="apply-loan">
+            <div class="page-header">
+                <h3><i class="fas fa-hand-holding-usd"></i> Apply for Loan</h3>
+                <div class="header-actions">
+                    <button class="btn-icon eligibility-btn" id="eligibilityBtn" title="Eligibility Requirements">
+                        <i class="fas fa-question-circle"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Application Steps -->
+            <div class="application-steps">
+                <div class="step active" id="step1">
+                    <div class="step-number">1</div>
+                    <div class="step-label">Loan Details</div>
+                </div>
+                <div class="step" id="step2">
+                    <div class="step-number">2</div>
+                    <div class="step-label">Review & Submit</div>
+                </div>
+            </div>
+
+            <!-- Loan Application Form -->
+            <div class="application-form">
+                <!-- Step 1: Loan Information -->
+                <div id="step1Form" class="form-step">
+                    <h4 class="step-title">
+                        <i class="fas fa-info-circle"></i> Loan Information
+                    </h4>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-list"></i> Loan Type *
+                            </label>
+                            <select id="loanType" class="form-control" required>
+                                <option value="">Select Loan Type</option>
+                                <option value="in-kind">In-Kind (Laptop, etc)</option>
+                                <option value="regular">Regular Loan</option>
+                                <option value="emergency">Emergency Loan</option>
+                                <option value="christmas">Christmas Loan</option>
+                                <option value="midyear">Mid Year Loan</option>
+                                <option value="special">Special Loan (House, Educational, etc)</option>
+                                <option value="business">Business Loan</option>
+                            </select>
+                            <div class="form-hint" id="loanTypeHint"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-money-bill-wave"></i> Loan Amount (PHP) *
+                            </label>
+                            <div class="fixed-display">
+                                <span class="fixed-value" id="loanAmountDisplay">Select loan type first</span>
+                            </div>
+                            <div class="amount-range" id="amountDescription"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-calendar-alt"></i> Repayment Period *
+                            </label>
+                            <div class="fixed-display">
+                                <span class="fixed-value" id="loanPeriodDisplay">Select loan type first</span>
+                            </div>
+                        </div>
+
+                        <div class="form-group full-width" id="specialTypeContainer" style="display: none;">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i> Special Loan Type *
+                            </label>
+                            <select id="specialType" class="form-control" required>
+                                <option value="">Select Special Loan Type</option>
+                                <option value="housing">Housing Loan</option>
+                                <option value="educational">Educational Loan</option>
+                                <option value="medical">Medical Loan</option>
+                                <option value="other">Other Special Purpose</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <label class="form-label">
+                                <i class="fas fa-edit"></i> Loan Purpose *
+                            </label>
+                            <textarea 
+                                id="loanPurpose"
+                                class="form-control"
+                                placeholder="Please describe the purpose of your loan in detail..."
+                                rows="4"
+                                required
+                                maxlength="500"
+                            ></textarea>
+                            <div class="char-counter"><span id="charCount">0</span>/500 characters</div>
+                        </div>
+                    </div>
+
+                    <!-- Loan Calculation Preview -->
+                    <div class="calculation-preview" id="calculationPreview" style="display: none;">
+                        <h5 class="preview-title">Loan Preview</h5>
+                        <div class="preview-grid">
+                            <div class="preview-item">
+                                <span>Loan Amount:</span>
+                                <span id="previewAmount">P0</span>
+                            </div>
+                            <div class="preview-item">
+                                <span>Interest (8% p.a.):</span>
+                                <span id="previewInterest">P0</span>
+                            </div>
+                            <div class="preview-item">
+                                <span>Service Fee (1%):</span>
+                                <span id="previewServiceFee">P0</span>
+                            </div>
+                            <div class="preview-item total">
+                                <span>Total Receivable:</span>
+                                <span id="previewTotalReceivable">P0</span>
+                            </div>
+                            <div class="preview-item">
+                                <span>Monthly Payment:</span>
+                                <span id="previewMonthlyPayment">P0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="step-actions">
+                        <button class="btn-outline" id="cancelBtn">Cancel</button>
+                        <button class="btn-primary" id="nextStepBtn" disabled>
+                            Next <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Step 2: Review & Submit -->
+                <div id="step2Form" class="form-step" style="display: none;">
+                    <h4 class="step-title">
+                        <i class="fas fa-clipboard-check"></i> Review & Submit
+                    </h4>
+                    
+                    <div class="review-section">
+                        <!-- Loan Details Section with Dark Gold Border -->
+                        <div class="review-card dark-gold-border">
+                            <h5 class="review-title dark-gold-text">1. Loan Details</h5>
+                            <div class="review-item">
+                                <span>Loan Type:</span>
+                                <span id="reviewLoanType"></span>
+                            </div>
+                            <div class="review-item" id="reviewSpecialTypeContainer" style="display: none;">
+                                <span>Special Loan Type:</span>
+                                <span id="reviewSpecialType"></span>
+                            </div>
+                            <div class="review-item">
+                                <span>Loan Amount:</span>
+                                <span id="reviewLoanAmount"></span>
+                            </div>
+                            <div class="review-item">
+                                <span>Repayment Period:</span>
+                                <span id="reviewPeriod"></span>
+                            </div>
+                            <div class="review-item">
+                                <span>Purpose:</span>
+                                <span id="reviewPurpose"></span>
+                            </div>
+                        </div>
+
+                        <!-- Review and Submit Section with Dark Gold Border -->
+                        <div class="calculation-card dark-gold-border">
+                            <h5 class="calculation-title dark-gold-text">2. Review and Submit</h5>
+                            <div class="calculation-item">
+                                <span>Loan Amount:</span>
+                                <span id="reviewAmount"></span>
+                            </div>
+                            <div class="calculation-item">
+                                <span>Interest (8% p.a.):</span>
+                                <span id="reviewInterest"></span>
+                            </div>
+                            <div class="calculation-item">
+                                <span>Service Fee (1%):</span>
+                                <span id="reviewServiceFee"></span>
+                            </div>
+                            <div class="calculation-item total">
+                                <span>Total Receivable:</span>
+                                <span id="reviewTotalReceivable"></span>
+                            </div>
+                            <div class="calculation-item">
+                                <span>Monthly Payment:</span>
+                                <span id="reviewMonthlyPayment"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="agreement-section">
+                        <label class="agreement-checkbox">
+                            <input type="checkbox" id="agreementCheckbox" required>
+                            <span class="checkmark"></span>
+                            I agree to the <a href="#" class="terms-link">Terms and Conditions</a> and confirm that all information provided is accurate.
+                        </label>
+                    </div>
+
+                    <div class="step-actions">
+                        <button class="btn-outline" id="prevStepBtn">
+                            <i class="fas fa-arrow-left"></i> Back
+                        </button>
+                        <button class="btn-primary" id="submitBtn" disabled>
+                            <i class="fas fa-paper-plane"></i> Submit Application
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Eligibility Requirements Modal -->
+        <div id="eligibilityModal" class="modal-overlay" style="display: none;">
+            <div class="modal-content eligibility-modal">
+                <div class="modal-header">
+                    <h4>Loan Eligibility Requirements</h4>
+                    <button class="modal-close" id="closeModal">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="eligibility-content">
+                        <div class="eligibility-section">
+                            <h5 class="eligibility-title">
+                                <i class="fas fa-user-check"></i> General Requirements
+                            </h5>
+                            <ul class="requirements-list">
+                                <li><i class="fas fa-check-circle"></i> Minimum of 6 months membership</li>
+                                <li><i class="fas fa-check-circle"></i> Updated share capital contributions</li>
+                                <li><i class="fas fa-check-circle"></i> No outstanding loans or arrears</li>
+                                <li><i class="fas fa-check-circle"></i> Good credit standing with the cooperative</li>
+                                <li><i class="fas fa-check-circle"></i> Valid government-issued ID</li>
+                            </ul>
+                        </div>
+
+                        <div class="eligibility-section">
+                            <h5 class="eligibility-title">
+                                <i class="fas fa-file-alt"></i> Documentary Requirements
+                            </h5>
+                            <div class="documents-list">
+                                <div class="document-item">
+                                    <i class="fas fa-file-contract"></i>
+                                    <span>Fully accomplished loan application form</span>
+                                </div>
+                                <div class="document-item">
+                                    <i class="fas fa-id-card"></i>
+                                    <span>Two valid government-issued IDs</span>
+                                </div>
+                                <div class="document-item">
+                                    <i class="fas fa-home"></i>
+                                    <span>Proof of billing/address</span>
+                                </div>
+                                <div class="document-item">
+                                    <i class="fas fa-money-bill-wave"></i>
+                                    <span>Latest payslip or income proof</span>
+                                </div>
+                                <div class="document-item">
+                                    <i class="fas fa-images"></i>
+                                    <span>2x2 recent photos</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="eligibility-section">
+                            <h5 class="eligibility-title">
+                                <i class="fas fa-calculator"></i> Loan Amount Limits
+                            </h5>
+                            <div class="loan-limits">
+                                <div class="limit-item">
+                                    <div class="limit-type">Regular Loan</div>
+                                    <div class="limit-amount">Up to 3x share capital</div>
+                                </div>
+                                <div class="limit-item">
+                                    <div class="limit-type">Emergency Loan</div>
+                                    <div class="limit-amount">Up to ₱50,000</div>
+                                </div>
+                                <div class="limit-item">
+                                    <div class="limit-type">Calamity Loan</div>
+                                    <div class="limit-amount">Up to ₱30,000</div>
+                                </div>
+                                <div class="limit-item">
+                                    <div class="limit-type">Loan in Kind</div>
+                                    <div class="limit-amount">Based on item value</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn-primary" id="closeModalBtn">
+                        <i class="fas fa-check"></i> Understood
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+ {% include "User/Chatbot.html" %}
+    <script>
+        // DIRECT SIDEBAR TOGGLE HANDLER
+        function setupSidebarIntegration() {
+            const mainContentWrapper = document.getElementById('mainContentWrapper');
+            
+            // Check if we're on mobile
+            const isMobile = window.innerWidth < 768;
+            
+            // Get sidebar state from localStorage or default to expanded on desktop
+            let sidebarOpen = localStorage.getItem('sidebarOpen');
+            if (sidebarOpen === null) {
+                sidebarOpen = !isMobile; // Expanded on desktop, collapsed on mobile by default
+            } else {
+                sidebarOpen = sidebarOpen === 'true';
+            }
+            
+            // Apply initial state
+            updateContentPosition(sidebarOpen, isMobile);
+            
+            // Listen for clicks on menu toggle (direct DOM manipulation)
+            document.addEventListener('click', function(event) {
+                // Check if click is on menu toggle button or its children
+                const menuToggle = document.getElementById('menuToggle');
+                if (menuToggle && (event.target === menuToggle || menuToggle.contains(event.target))) {
+                    sidebarOpen = !sidebarOpen;
+                    localStorage.setItem('sidebarOpen', sidebarOpen);
+                    updateContentPosition(sidebarOpen, window.innerWidth < 768);
+                }
+            });
+            
+            // Listen for resize events
+            window.addEventListener('resize', function() {
+                const isNowMobile = window.innerWidth < 768;
+                updateContentPosition(sidebarOpen, isNowMobile);
+            });
+            
+            // Also listen for custom events from your navbar (if it emits them)
+            window.addEventListener('sidebarToggled', function(event) {
+                if (event.detail && event.detail.sidebarOpen !== undefined) {
+                    sidebarOpen = event.detail.sidebarOpen;
+                    updateContentPosition(sidebarOpen, window.innerWidth < 768);
+                }
+            });
+        }
+
+        function updateContentPosition(sidebarOpen, isMobile) {
+            const mainContentWrapper = document.getElementById('mainContentWrapper');
+            // Remove all sidebar classes first
+            mainContentWrapper.classList.remove(
+                'sidebar-expanded', 
+                'sidebar-collapsed', 
+                'sidebar-mobile', 
+                'sidebar-mobile-open'
+            );
+            
+            if (isMobile) {
+                if (sidebarOpen) {
+                    mainContentWrapper.classList.add('sidebar-mobile-open');
+                } else {
+                    mainContentWrapper.classList.add('sidebar-mobile');
+                }
+            } else {
+                if (sidebarOpen) {
+                    mainContentWrapper.classList.add('sidebar-expanded');
+                } else {
+                    mainContentWrapper.classList.add('sidebar-collapsed');
+                }
+            }
+        }
+
+        
+        const loanTypes = {
+            'in-kind': { 
+                name: 'In-Kind Loan', 
+                amount: 50000, 
+                period: 24,
+                desc: 'For laptop and equipment purchases',
+                periodLabel: '24 months'
+            },
+            'regular': { 
+                name: 'Regular Loan', 
+                amount: 0, // Will be calculated as 90% of capital share
+                period: 12,
+                desc: '90% of your capital share amount',
+                periodLabel: '12 months'
+            },
+            'emergency': { 
+                name: 'Emergency Loan', 
+                amount: 25000, 
+                period: 12,
+                desc: 'Quick access funds for urgent needs',
+                periodLabel: '12 months'
+            },
+            'christmas': { 
+                name: 'Christmas Loan', 
+                amount: 10000, 
+                period: 10,
+                desc: 'Special loan for holiday expenses',
+                periodLabel: '10 months'
+            },
+            'midyear': { 
+                name: 'Mid Year Loan', 
+                amount: 10000, 
+                period: 10,
+                desc: 'Special loan for mid-year expenses',
+                periodLabel: '10 months'
+            },
+            'special': { 
+                name: 'Special Loan', 
+                amount: 100000, 
+                period: 60,
+                desc: 'For housing, educational, and other special purposes',
+                periodLabel: '5 years'
+            },
+            'business': { 
+                name: 'Business Loan', 
+                amount: 100000, 
+                period: 60,
+                desc: 'For business capital and expansion',
+                periodLabel: '5 years'
+            }
+        };
+
+        const specialTypes = {
+            'housing': 'Housing Loan',
+            'educational': 'Educational Loan',
+            'medical': 'Medical Loan',
+            'other': 'Other Special Purpose'
+        };
+
+        // DOM Elements
+        const step1 = document.getElementById('step1');
+        const step2 = document.getElementById('step2');
+        const step1Form = document.getElementById('step1Form');
+        const step2Form = document.getElementById('step2Form');
+        const loanTypeSelect = document.getElementById('loanType');
+        const loanAmountDisplay = document.getElementById('loanAmountDisplay');
+        const loanPeriodDisplay = document.getElementById('loanPeriodDisplay');
+        const specialTypeContainer = document.getElementById('specialTypeContainer');
+        const specialTypeSelect = document.getElementById('specialType');
+        const loanPurpose = document.getElementById('loanPurpose');
+        const charCount = document.getElementById('charCount');
+        const calculationPreview = document.getElementById('calculationPreview');
+        const nextStepBtn = document.getElementById('nextStepBtn');
+        const prevStepBtn = document.getElementById('prevStepBtn');
+        const submitBtn = document.getElementById('submitBtn');
+        const cancelBtn = document.getElementById('cancelBtn');
+        const agreementCheckbox = document.getElementById('agreementCheckbox');
+        const eligibilityBtn = document.getElementById('eligibilityBtn');
+        const eligibilityModal = document.getElementById('eligibilityModal');
+        const closeModal = document.getElementById('closeModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+
+        // Review elements
+        const reviewLoanType = document.getElementById('reviewLoanType');
+        const reviewSpecialTypeContainer = document.getElementById('reviewSpecialTypeContainer');
+        const reviewSpecialType = document.getElementById('reviewSpecialType');
+        const reviewLoanAmount = document.getElementById('reviewLoanAmount');
+        const reviewPeriod = document.getElementById('reviewPeriod');
+        const reviewPurpose = document.getElementById('reviewPurpose');
+        const reviewAmount = document.getElementById('reviewAmount');
+        const reviewInterest = document.getElementById('reviewInterest');
+        const reviewServiceFee = document.getElementById('reviewServiceFee');
+        const reviewTotalReceivable = document.getElementById('reviewTotalReceivable');
+        const reviewMonthlyPayment = document.getElementById('reviewMonthlyPayment');
+
+        // Preview elements
+        const previewAmount = document.getElementById('previewAmount');
+        const previewInterest = document.getElementById('previewInterest');
+        const previewServiceFee = document.getElementById('previewServiceFee');
+        const previewTotalReceivable = document.getElementById('previewTotalReceivable');
+        const previewMonthlyPayment = document.getElementById('previewMonthlyPayment');
+
+        // Application state
+        let currentStep = 1;
+        let loanApplication = {
+            type: '',
+            amount: 0,
+            purpose: '',
+            period: 0,
+            specialType: ''
+        };
+
+        // Event Listeners
+        loanTypeSelect.addEventListener('change', updateLoanDetails);
+        specialTypeSelect.addEventListener('change', updateFormValidation);
+        loanPurpose.addEventListener('input', updateFormValidation);
+        agreementCheckbox.addEventListener('change', updateFormValidation);
+        nextStepBtn.addEventListener('click', nextStep);
+        prevStepBtn.addEventListener('click', prevStep);
+        submitBtn.addEventListener('click', submitApplication);
+        cancelBtn.addEventListener('click', resetForm);
+        eligibilityBtn.addEventListener('click', () => eligibilityModal.style.display = 'flex');
+        closeModal.addEventListener('click', () => eligibilityModal.style.display = 'none');
+        closeModalBtn.addEventListener('click', () => eligibilityModal.style.display = 'none');
+
+        // Functions
+        function updateLoanDetails() {
+            const type = loanTypeSelect.value;
+            loanApplication.type = type;
+            
+            if (type && loanTypes[type]) {
+                const loanType = loanTypes[type];
+                
+                // Set fixed amount and period
+                if (type === 'regular') {
+                    loanApplication.amount = calculateRegularLoanAmount();
+                } else {
+                    loanApplication.amount = loanType.amount;
+                }
+                
+                loanApplication.period = loanType.period;
+                
+                // Update displays
+                loanAmountDisplay.textContent = `P${loanApplication.amount.toLocaleString()}`;
+                loanAmountDisplay.className = 'fixed-value';
+                loanPeriodDisplay.textContent = loanType.periodLabel;
+                loanPeriodDisplay.className = 'fixed-value';
+                
+                // Update loan type hint
+                document.getElementById('loanTypeHint').textContent = loanType.desc;
+                
+                // Show/hide special type field
+                if (type === 'special') {
+                    specialTypeContainer.style.display = 'block';
+                } else {
+                    specialTypeContainer.style.display = 'none';
+                    loanApplication.specialType = '';
+                }
+                
+                // Show calculation preview
+                calculationPreview.style.display = 'block';
+                updateCalculationPreview();
+                
+                // Update amount description
+                document.getElementById('amountDescription').textContent = 
+                    type === 'regular' 
+                        ? '90% of your capital share (auto-calculated)' 
+                        : 'Fixed amount for this loan type';
+            } else {
+                // Reset if no type selected
+                loanAmountDisplay.textContent = 'Select loan type first';
+                loanAmountDisplay.className = 'fixed-placeholder';
+                loanPeriodDisplay.textContent = 'Select loan type first';
+                loanPeriodDisplay.className = 'fixed-placeholder';
+                specialTypeContainer.style.display = 'none';
+                calculationPreview.style.display = 'none';
+                document.getElementById('loanTypeHint').textContent = '';
+                document.getElementById('amountDescription').textContent = '';
+                
+                loanApplication.amount = 0;
+                loanApplication.period = 0;
+                loanApplication.specialType = '';
+            }
+            
+            updateFormValidation();
+        }
+
+        async function calculateRegularLoanAmount() {
+            try {
+                // Get user's financial data from the server
+                const response = await fetch('/api/dashboard-data', {
+                    credentials: 'include'
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.shares_value) {
+                        return Math.round(data.shares_value * 0.9);
+                    }
+                }
+            } catch (error) {
+                console.error('Error fetching user data:', error);
+            }
+            
+            // Fallback to a default value if API call fails
+            return 23220; // 90% of 25,800 (default capital share)
+        }
+
+        function calculateInterest() {
+            const amount = loanApplication.amount || 0;
+            const period = loanApplication.period || 12;
+            const annualInterest = amount * 0.08;
+            return Math.round((annualInterest * period) / 12);
+        }
+
+        function calculateServiceFee() {
+            const amount = loanApplication.amount || 0;
+            return Math.round(amount * 0.01);
+        }
+
+        function calculateTotalReceivable() {
+            const amount = loanApplication.amount || 0;
+            return amount - calculateServiceFee();
+        }
+
+        function calculateMonthlyPayment() {
+            const amount = loanApplication.amount || 0;
+            const period = loanApplication.period || 12;
+            const totalPayable = amount + calculateInterest();
+            return Math.round(totalPayable / period);
+        }
+
+        function updateCalculationPreview() {
+            previewAmount.textContent = `P${loanApplication.amount.toLocaleString()}`;
+            previewInterest.textContent = `P${calculateInterest().toLocaleString()}`;
+            previewServiceFee.textContent = `P${calculateServiceFee().toLocaleString()}`;
+            previewTotalReceivable.textContent = `P${calculateTotalReceivable().toLocaleString()}`;
+            previewMonthlyPayment.textContent = `P${calculateMonthlyPayment().toLocaleString()}`;
+        }
+
+        function updateFormValidation() {
+            // Update character count
+            charCount.textContent = loanPurpose.value.length;
+            
+            // Update loan application purpose
+            loanApplication.purpose = loanPurpose.value;
+            
+            // Validate step 1
+            const isStep1Valid = loanApplication.type && 
+                                loanApplication.amount > 0 &&
+                                loanApplication.purpose &&
+                                (loanApplication.type !== 'special' || loanApplication.specialType);
+            
+            nextStepBtn.disabled = !isStep1Valid;
+            
+            // Validate step 2
+            if (currentStep === 2) {
+                submitBtn.disabled = !agreementCheckbox.checked;
+            }
+        }
+
+        function nextStep() {
+            if (currentStep < 2) {
+                currentStep = 2;
+                updateStepDisplay();
+                updateReviewSection();
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 1) {
+                currentStep = 1;
+                updateStepDisplay();
+            }
+        }
+
+        function updateStepDisplay() {
+            // Update step indicators
+            step1.classList.toggle('active', currentStep >= 1);
+            step1.classList.toggle('completed', currentStep > 1);
+            step2.classList.toggle('active', currentStep >= 2);
+            step2.classList.toggle('completed', currentStep > 2);
+            
+            // Show/hide forms
+            step1Form.style.display = currentStep === 1 ? 'flex' : 'none';
+            step2Form.style.display = currentStep === 2 ? 'flex' : 'none';
+            
+            // Update form validation for step 2
+            if (currentStep === 2) {
+                updateFormValidation();
+            }
+        }
+
+        function updateReviewSection() {
+            // Update loan details
+            reviewLoanType.textContent = loanTypes[loanApplication.type]?.name || loanApplication.type;
+            reviewLoanAmount.textContent = `P${loanApplication.amount.toLocaleString()}`;
+            reviewPeriod.textContent = loanTypes[loanApplication.type]?.periodLabel || '';
+            reviewPurpose.textContent = loanApplication.purpose;
+            
+            // Update special type if applicable
+            if (loanApplication.type === 'special' && loanApplication.specialType) {
+                reviewSpecialTypeContainer.style.display = 'flex';
+                reviewSpecialType.textContent = specialTypes[loanApplication.specialType] || loanApplication.specialType;
+            } else {
+                reviewSpecialTypeContainer.style.display = 'none';
+            }
+            
+            // Update calculations
+            reviewAmount.textContent = `P${loanApplication.amount.toLocaleString()}`;
+            reviewInterest.textContent = `P${calculateInterest().toLocaleString()}`;
+            reviewServiceFee.textContent = `P${calculateServiceFee().toLocaleString()}`;
+            reviewTotalReceivable.textContent = `P${calculateTotalReceivable().toLocaleString()}`;
+            reviewMonthlyPayment.textContent = `P${calculateMonthlyPayment().toLocaleString()}`;
+        }
+
+       async function submitApplication() {
+    if (!agreementCheckbox.checked) {
+        alert('Please accept the terms and conditions');
+        return;
+    }
+
+    try {
+        // Show loading state
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+        // Prepare application data
+        const applicationData = {
+            loan_type: loanApplication.type,
+            amount: loanApplication.amount,
+            purpose: loanApplication.purpose,
+            term_months: loanApplication.period
+        };
+
+        // Add special type if applicable
+        if (loanApplication.type === 'special' && loanApplication.specialType) {
+            applicationData.special_type = loanApplication.specialType;
+        }
+
+        console.log("Submitting loan application:", applicationData);
+
+        const response = await fetch('/api/loan-applications/apply', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            credentials: 'include',
+            body: JSON.stringify(applicationData)
+        });
+
+        // Check if response is JSON
+        const contentType = response.headers.get('content-type');
+        if (!contentType || !contentType.includes('application/json')) {
+            throw new Error('Server returned non-JSON response');
+        }
+
+        const result = await response.json();
+
+        if (result.success) {
+            alert('✅ Loan application submitted successfully! You will be notified once approved.');
+            resetForm();
+            // Redirect to dashboard
+            window.location.href = '/user-dashboard';
+        } else {
+            alert(`❌ Error: ${result.error}`);
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Application';
+        }
+
+    } catch (error) {
+        console.error('Error submitting application:', error);
+        alert('❌ An error occurred while submitting your application. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Application';
+    }
+}
+
+        function resetForm() {
+            loanTypeSelect.value = '';
+            loanPurpose.value = '';
+            specialTypeSelect.value = '';
+            agreementCheckbox.checked = false;
+            currentStep = 1;
+            loanApplication = {
+                type: '',
+                amount: 0,
+                purpose: '',
+                period: 0,
+                specialType: ''
+            };
+            updateStepDisplay();
+            updateLoanDetails();
+            updateFormValidation();
+        }
+
+        // Initialize
+      document.addEventListener('DOMContentLoaded', function() {
+    // Initialize navigation with error handling
+    try {
+        setupSidebarIntegration();
+    } catch (error) {
+        console.warn('Sidebar integration failed:', error);
+    }
+    
+    updateStepDisplay();
+    updateFormValidation();
+    
+    // Add event listeners for form updates
+    loanPurpose.addEventListener('input', function() {
+        loanApplication.purpose = this.value;
+        updateFormValidation();
+    });
+
+    specialTypeSelect.addEventListener('change', function() {
+        loanApplication.specialType = this.value;
+        updateFormValidation();
+    });
+
+    // Update loan type change to handle async calculation
+    loanTypeSelect.addEventListener('change', async function() {
+        await updateLoanDetails();
+    });
+
+    // Add confirmation for cancel button
+    cancelBtn.addEventListener('click', function() {
+        if (confirm('Are you sure you want to cancel? All entered data will be lost.')) {
+            resetForm();
+            // Redirect to dashboard or previous page
+            window.location.href = '/user-dashboard';
+        }
+    });
+});
+    </script>
+</body>
+</html>

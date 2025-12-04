@@ -1,0 +1,1609 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Profile</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <style>
+       /* CSS VARIABLES FOR CONSISTENT THEMING */
+.user-profile-content {
+    --maroon-primary: #8B0000;
+    --maroon-dark: #5a0000;
+    --maroon-light: #a52a2a;
+    --maroon-button-bg: #8B0000;
+    --maroon-button-hover: #b22222;
+    --maroon-text: #8B0000;
+    --maroon-border: #8B0000;
+    --maroon-badge: #8B0000;
+    
+    --green-primary: #22543d;
+    --green-light: #38a169;
+    --green-bg: #c6f6d5;
+    --green-text: #22543d;
+    
+    --red-primary: #c53030;
+    --red-light: #fc8181;
+    --red-bg: #fed7d7;
+    --red-text: #c53030;
+    
+    --bg-primary: #fdf6e3;
+    --bg-secondary: #ffffff;
+    --bg-card: #ffffff;
+    --text-primary: #2d3748;
+    --text-secondary: #4a5568;
+    --text-muted: #718096;
+    --border-color: #e2e8f0;
+    --accent-gold: #D4AF37;
+    
+    /* Navbar variables for consistency */
+    --navbar-height: 60px;
+    --sidebar-width: 260px;
+    --sidebar-collapsed-width: 70px;
+}
+
+.user-profile-content.dark-mode {
+    --maroon-primary: #e53e3e;
+    --maroon-dark: #c53030;
+    --maroon-light: #fc8181;
+    --maroon-button-bg: #e53e3e;
+    --maroon-button-hover: #c53030;
+    --maroon-text: #e53e3e;
+    --maroon-border: #e53e3e;
+    --maroon-badge: #e53e3e;
+    
+    --green-primary: #68d391;
+    --green-light: #9ae6b4;
+    --green-bg: #22543d;
+    --green-text: #68d391;
+    
+    --red-primary: #fc8181;
+    --red-light: #fed7d7;
+    --red-bg: #742a2a;
+    --red-text: #fc8181;
+    
+    --bg-primary: #1a202c;
+    --bg-secondary: #2d3748;
+    --bg-card: #2d3748;
+    --text-primary: #f7fafc;
+    --text-secondary: #e2e8f0;
+    --text-muted: #a0aec0;
+    --border-color: #4a5568;
+}
+
+.user-profile-content {
+    color: var(--text-primary);
+    transition: all 0.3s ease;
+    padding: 0; /* CHANGE FROM 1.5rem TO 0 */
+    background-color: var(--bg-primary);
+    min-height: 100vh;
+    box-sizing: border-box;
+    width: 100%;
+    margin: 0;
+}
+
+.profile-container {
+    display: grid;
+    grid-template-columns: minmax(280px, 300px) 1fr;
+    gap: 2rem;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 1.5rem; /* ADD PADDING HERE INSTEAD */
+}
+/* Main Content - ADAPTIVE */
+.main-content {
+    flex: 1;
+    min-height: calc(100vh - var(--navbar-height));
+    background: var(--bg-primary);
+    transition: all 0.3s ease;
+    margin-left: 0;
+    width: 100%;
+    margin-top: var(--navbar-height);
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.main-content:not(.mobile) {
+    margin-left: var(--sidebar-width);
+    width: calc(100vw - var(--sidebar-width));
+}
+
+.main-content:not(.mobile).sidebar-collapsed {
+    margin-left: var(--sidebar-collapsed-width);
+    width: calc(100vw - var(--sidebar-collapsed-width));
+}
+
+/* Mobile behavior */
+.main-content.mobile {
+    width: 100%;
+    margin-left: 0;
+}
+
+.main-content.mobile.sidebar-open {
+    transform: translateX(280px);
+    width: calc(100% - 280px);
+}
+
+
+.profile-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.profile-card {
+    background: var(--bg-card);
+    padding: 2rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    text-align: center;
+    border: 1px solid var(--border-color);
+}
+
+.profile-picture {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.avatar {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2.5rem;
+    font-weight: bold;
+    margin: 0 auto;
+    overflow: hidden;
+}
+
+.avatar-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.btn-upload {
+    position: absolute;
+    bottom: 5px;
+    right: 35px;
+    width: 40px;
+    height: 40px;
+    background: var(--maroon-primary);
+    border: 3px solid var(--bg-card);
+    border-radius: 50%;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.3s;
+}
+
+.btn-upload:hover {
+    background: var(--maroon-dark);
+    transform: scale(1.1);
+}
+
+.profile-info h3 {
+    margin: 0 0 0.5rem 0;
+    color: var(--text-primary);
+    font-size: 1.3rem;
+    font-weight: 600;
+}
+
+.member-id {
+    color: var(--text-muted);
+    margin: 0 0 1rem 0;
+    font-size: 0.9rem;
+}
+
+.status-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.status-badge.active {
+    background: var(--green-bg);
+    color: var(--green-text);
+}
+
+.status-badge.completed {
+    background: rgba(59, 130, 246, 0.1);
+    color: #3b82f6;
+}
+
+.profile-stats {
+    background: var(--bg-card);
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 1px solid var(--border-color);
+}
+
+.stat-item {
+    text-align: center;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.stat-item:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.stat-item:first-child {
+    padding-top: 0;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--maroon-primary);
+    margin-bottom: 0.25rem;
+}
+
+.stat-label {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+}
+
+.profile-content {
+    background: var(--bg-card);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+    border: 1px solid var(--border-color);
+}
+
+.section-title {
+    padding: 1.5rem 2rem 0;
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+}
+
+.section-title i {
+    color: var(--maroon-primary);
+    font-size: 1.3rem;
+}
+
+.profile-tabs {
+    height: 100%;
+}
+
+.tab-header {
+    display: flex;
+    border-bottom: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    padding: 0 2rem;
+}
+
+.tab-button {
+    padding: 1rem 1.5rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s;
+    font-weight: 500;
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.tab-button.active {
+    color: var(--maroon-primary);
+    border-bottom-color: var(--maroon-primary);
+    background: var(--bg-card);
+}
+
+.tab-button:hover {
+    color: var(--maroon-primary);
+}
+
+.tab-button i {
+    font-size: 0.9rem;
+    width: 16px;
+}
+
+.tab-content {
+    padding: 2rem;
+    min-height: 500px;
+    box-sizing: border-box;
+}
+
+.tab-pane {
+    animation: fadeIn 0.3s ease-in;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.form-group {
+    margin-bottom: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+}
+
+.form-group label i {
+    color: var(--maroon-primary);
+    width: 16px;
+}
+
+.form-control {
+    width: 100%;
+    padding: 0.875rem;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    font-size: 0.9rem;
+    transition: border-color 0.3s;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    box-sizing: border-box;
+}
+
+.form-control:focus {
+    outline: none;
+    border-color: var(--maroon-primary);
+    box-shadow: 0 0 0 2px rgba(139, 0, 0, 0.1);
+}
+
+.user-profile-content.dark-mode .form-control:focus {
+    box-shadow: 0 0 0 2px rgba(229, 62, 62, 0.2);
+}
+
+.form-control:disabled {
+    background: var(--bg-primary);
+    color: var(--text-muted);
+    cursor: not-allowed;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 1rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-color);
+    margin-top: 1rem;
+}
+
+.btn {
+    padding: 0.75rem 1.5rem;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.btn-primary {
+    background: var(--maroon-button-bg);
+    color: white;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--maroon-button-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn-primary:disabled {
+    background: var(--border-color);
+    color: var(--text-muted);
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-outline {
+    background: transparent;
+    border: 2px solid var(--maroon-border);
+    color: var(--maroon-text);
+}
+
+.btn-outline:hover {
+    background: var(--maroon-button-bg);
+    color: white;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn-danger {
+    background: var(--red-primary);
+    color: white;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background: var(--red-light);
+    transform: translateY(-1px);
+}
+
+.btn-danger:disabled {
+    background: var(--border-color);
+    color: var(--text-muted);
+    cursor: not-allowed;
+}
+
+.btn-sm {
+    padding: 0.5rem 1rem;
+    font-size: 0.8rem;
+}
+
+/* Security Section Styles */
+.security-sections {
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+.security-section {
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.security-section:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+
+.security-section h4 {
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.security-section h4 i {
+    color: var(--maroon-primary);
+}
+
+.security-section h5 {
+    color: var(--text-primary);
+    margin: 1.5rem 0 1rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.security-form {
+    background: var(--bg-secondary);
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.security-setting-card {
+    background: var(--bg-secondary);
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+}
+
+.setting-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+}
+
+.setting-info {
+    flex: 1;
+}
+
+.setting-title {
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+}
+
+.setting-description {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.setting-help {
+    background: var(--bg-primary);
+    padding: 0.75rem;
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-top: 1rem;
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 60px;
+    height: 34px;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: var(--text-muted);
+    transition: .4s;
+    border-radius: 34px;
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 26px;
+    width: 26px;
+    left: 4px;
+    bottom: 4px;
+    background-color: white;
+    transition: .4s;
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: var(--maroon-primary);
+}
+
+input:checked + .slider:before {
+    transform: translateX(26px);
+}
+
+.two-factor-status {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem;
+    background: var(--green-bg);
+    color: var(--green-text);
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 0.9rem;
+    margin-top: 1rem;
+}
+
+.two-factor-status i {
+    color: var(--green-text);
+}
+
+.sessions-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: var(--bg-primary);
+    border-radius: 6px;
+}
+
+.sessions-info {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.session-list,
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.session-item,
+.history-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--bg-secondary);
+    border-radius: 8px;
+    border: 1px solid var(--border-color);
+    transition: all 0.3s;
+}
+
+.session-item:hover,
+.history-item:hover {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.session-icon,
+.history-icon {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--maroon-primary);
+    color: white;
+    border-radius: 50%;
+    font-size: 1rem;
+}
+
+.history-icon {
+    background: var(--green-primary);
+}
+
+.session-details,
+.history-details {
+    flex: 1;
+}
+
+.session-device,
+.history-device {
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.9rem;
+    margin-bottom: 0.25rem;
+}
+
+.session-meta,
+.history-meta {
+    display: flex;
+    gap: 1rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.session-location,
+.session-time,
+.history-location,
+.history-time {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.session-actions,
+.history-status {
+    display: flex;
+    align-items: center;
+}
+
+.form-hint {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 0.5rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.form-hint.error {
+    color: var(--red-text);
+    font-weight: 500;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* FIX FOR CALENDAR ICON IN DARK MODE */
+.user-profile-content.dark-mode .form-control[type="date"] {
+    color-scheme: dark;
+}
+
+.user-profile-content.dark-mode .form-control[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+    opacity: 0.8;
+}
+
+.user-profile-content.dark-mode .form-control[type="date"]::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+}
+
+.user-profile-content.dark-mode .form-control[type="date"] {
+    background-color: var(--bg-secondary);
+    color: var(--text-primary);
+    border-color: var(--border-color);
+}
+
+.user-profile-content.dark-mode .form-control[type="date"]:focus {
+    border-color: var(--maroon-primary);
+    box-shadow: 0 0 0 2px rgba(229, 62, 62, 0.2);
+}
+
+@media (max-width: 1024px) {
+    .profile-container {
+        grid-template-columns: 1fr;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .user-profile-content {
+        padding: 1rem;
+    }
+    
+    .tab-header {
+        flex-direction: column;
+        padding: 0 1rem;
+    }
+    
+    .tab-button {
+        text-align: left;
+        border-bottom: 1px solid var(--border-color);
+        border-left: 3px solid transparent;
+    }
+    
+    .tab-button.active {
+        border-left-color: var(--maroon-primary);
+        border-bottom-color: var(--border-color);
+    }
+    
+    .session-item,
+    .history-item {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+    
+    .session-meta,
+    .history-meta {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    
+    .sessions-header {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+    
+    .setting-content {
+        flex-direction: column;
+        gap: 1rem;
+        align-items: flex-start;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .profile-card {
+        padding: 1.5rem;
+    }
+    
+    .tab-content {
+        padding: 1.5rem;
+    }
+    
+    .section-title {
+        padding: 1rem 1.5rem 0;
+        font-size: 1.2rem;
+        margin-bottom: 1rem;
+    }
+    
+    .avatar {
+        width: 100px;
+        height: 100px;
+        font-size: 2rem;
+    }
+    
+    .btn-upload {
+        right: 25px;
+        width: 35px;
+        height: 35px;
+    }
+    
+    .form-grid {
+        gap: 1rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .user-profile-content {
+        padding: 0.75rem;
+    }
+    
+    .profile-card,
+    .profile-stats {
+        padding: 1.25rem;
+    }
+    
+    .tab-content {
+        padding: 1.25rem;
+    }
+    
+    .section-title {
+        padding: 0.75rem 1.25rem 0;
+        font-size: 1.1rem;
+        margin-bottom: 1rem;
+    }
+    
+    .security-section {
+        padding-bottom: 1.5rem;
+    }
+    
+    .security-form,
+    .security-setting-card {
+        padding: 1rem;
+    }
+    
+    .form-actions {
+        gap: 0.75rem;
+    }
+    
+    .btn {
+        padding: 0.75rem 1rem;
+        font-size: 0.85rem;
+    }
+    
+    .stat-value {
+        font-size: 1.75rem;
+    }
+    
+    .profile-info h3 {
+        font-size: 1.2rem;
+    }
+    
+    .form-grid {
+        gap: 0.75rem;
+    }
+}
+    </style>
+</head>
+<body>
+    <div id="app">
+        <div class="user-profile-content main-content" :class="{ 'dark-mode': darkMode, 'sidebar-collapsed': !sidebarOpen && !isMobile, 'mobile': isMobile, 'sidebar-open': sidebarOpen && isMobile }" id="mainContent">
+            <div class="profile-container">
+                <div class="profile-sidebar">
+                    <div class="profile-card">
+                        <div class="profile-picture">
+                            <div class="avatar" :style="avatarStyle">
+                                <img v-if="profilePicture" :src="profilePicture" alt="Profile" class="avatar-image">
+                                <span v-else>{{ userInitials }}</span>
+                            </div>
+                            <button class="btn-upload" @click="triggerFileInput">
+                                <i class="fas fa-camera"></i>
+                            </button>
+                            <input 
+                                type="file" 
+                                ref="fileInput"
+                                @change="handleFileUpload"
+                                accept="image/*"
+                                style="display: none"
+                            >
+                        </div>
+                        <div class="profile-info">
+                            <h3>{{ userData.name }}</h3>
+                            <p class="member-id">{{ userData.memberId }}</p>
+                            <p class="member-status">
+                                <span class="status-badge active">{{ userData.status }}</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="profile-stats">
+                        <div class="stat-item">
+                            <div class="stat-value">{{ membershipYears }}</div>
+                            <div class="stat-label">Years of Membership</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-value">{{ userData.totalLoans }}</div>
+                            <div class="stat-label">Total Loans</div>
+                        </div>
+                        <div class="stat-item">
+                           <div class="stat-value">₱{{ formattedTotalSavings }}</div>
+                            <div class="stat-label">Total Savings</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-content">
+                    <div class="section-title">
+                        <i class="fas fa-user-cog"></i>
+                        User Account Settings
+                    </div>
+                    
+                    <div class="profile-tabs">
+                        <div class="tab-header">
+                            <button 
+                                class="tab-button" 
+                                :class="{ active: activeTab === 'personal' }"
+                                @click="activeTab = 'personal'"
+                            >
+                                <i class="fas fa-user"></i>
+                                Personal Information
+                            </button>
+                            <button 
+                                class="tab-button" 
+                                :class="{ active: activeTab === 'employment' }"
+                                @click="activeTab = 'employment'"
+                            >
+                                <i class="fas fa-briefcase"></i>
+                                Employment Details
+                            </button>
+                            <button 
+                                class="tab-button" 
+                                :class="{ active: activeTab === 'security' }"
+                                @click="activeTab = 'security'"
+                            >
+                                <i class="fas fa-shield-alt"></i>
+                                Security
+                            </button>
+                        </div>
+
+                        <div class="tab-content">
+                            <!-- Personal Information -->
+                            <div v-if="activeTab === 'personal'" class="tab-pane">
+                                <form @submit.prevent="updatePersonalInfo">
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label><i class="fas fa-user"></i> Full Name *</label>
+                                            <input 
+                                                type="text" 
+                                                v-model="personalInfo.fullName" 
+                                                class="form-control" 
+                                                required
+                                            >
+                                        </div>
+                                        <div class="form-group">
+                                            <label><i class="fas fa-envelope"></i> Email Address *</label>
+                                            <input 
+                                                type="email" 
+                                                v-model="personalInfo.email" 
+                                                class="form-control" 
+                                                required
+                                            >
+                                        </div>
+                                        <div class="form-group">
+                                            <label><i class="fas fa-phone"></i> Phone Number *</label>
+                                            <input 
+                                                type="tel" 
+                                                v-model="personalInfo.phone" 
+                                                class="form-control" 
+                                                required
+                                            >
+                                        </div>
+                                        <div class="form-group">
+                                            <label><i class="fas fa-birthday-cake"></i> Date of Birth</label>
+                                            <input 
+                                                type="date" 
+                                                v-model="personalInfo.dateOfBirth" 
+                                                class="form-control"
+                                            >
+                                        </div>
+                                        <div class="form-group full-width">
+                                            <label><i class="fas fa-home"></i> Address</label>
+                                            <textarea 
+                                                v-model="personalInfo.address" 
+                                                class="form-control" 
+                                                rows="3"
+                                                placeholder="Enter your complete address"
+                                            ></textarea>
+                                        </div>
+                                    </div>
+                                    <div class="form-actions">
+                                        <button type="button" class="btn btn-outline" @click="resetPersonalInfo">
+                                            <i class="fas fa-times"></i> Cancel
+                                        </button>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save"></i> Save Changes
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Employment Details -->
+                            <div v-if="activeTab === 'employment'" class="tab-pane">
+                                <form @submit.prevent="updateEmploymentInfo">
+                                    <div class="form-grid">
+                                        <div class="form-group">
+                                            <label><i class="fas fa-id-card"></i> Employee ID *</label>
+                                            <input 
+                                                type="text" 
+                                                v-model="employmentInfo.employeeId" 
+                                                class="form-control" 
+                                                required
+                                                disabled
+                                            >
+                                        </div>
+                                        <div class="form-group">
+                                            <label><i class="fas fa-building"></i> Department *</label>
+                                            <input 
+                                                type="text" 
+                                                v-model="employmentInfo.department" 
+                                                class="form-control" 
+                                                required
+                                            >
+                                        </div>
+                                        <div class="form-group">
+                                            <label><i class="fas fa-user-tie"></i> Position *</label>
+                                            <input 
+                                                type="text" 
+                                                v-model="employmentInfo.position" 
+                                                class="form-control" 
+                                                required
+                                            >
+                                        </div>
+                                        <div class="form-group">
+                                            <label><i class="fas fa-calendar-alt"></i> Date Hired *</label>
+                                            <input 
+                                                type="date" 
+                                                v-model="employmentInfo.dateHired" 
+                                                class="form-control" 
+                                                required
+                                            >
+                                        </div>
+                                        <div class="form-group">
+                                            <label><i class="fas fa-user-check"></i> Employment Status *</label>
+                                            <select v-model="employmentInfo.status" class="form-control" required>
+                                                <option value="Active">Active</option>
+                                                <option value="Inactive">Inactive</option>
+                                                <option value="On Leave">On Leave</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label><i class="fas fa-money-bill-wave"></i> Monthly Salary (₱)</label>
+                                            <input 
+                                                type="number" 
+                                                v-model="employmentInfo.monthlySalary" 
+                                                class="form-control"
+                                            >
+                                        </div>
+                                    </div>
+                                    <div class="form-actions">
+                                        <button type="button" class="btn btn-outline" @click="resetEmploymentInfo">
+                                            <i class="fas fa-times"></i> Cancel
+                                        </button>
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="fas fa-save"></i> Save Changes
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <!-- Security -->
+                            <div v-if="activeTab === 'security'" class="tab-pane">
+                                <div class="security-sections">
+                                    <!-- Change Password Section -->
+                                    <div class="security-section">
+                                        <h4><i class="fas fa-key"></i> Change Password</h4>
+                                        <form @submit.prevent="changePassword" class="security-form">
+                                            <div class="form-group">
+                                                <label><i class="fas fa-lock"></i> Current Password *</label>
+                                                <input 
+                                                    type="password" 
+                                                    v-model="password.current" 
+                                                    class="form-control" 
+                                                    required
+                                                    placeholder="Enter current password"
+                                                >
+                                            </div>
+                                            <div class="form-group">
+                                                <label><i class="fas fa-lock"></i> New Password *</label>
+                                                <input 
+                                                    type="password" 
+                                                    v-model="password.new" 
+                                                    class="form-control" 
+                                                    required
+                                                    minlength="8"
+                                                    placeholder="Enter new password"
+                                                >
+                                                <div class="form-hint">
+                                                    <i class="fas fa-info-circle"></i> Password must be at least 8 characters long
+                                                </div>
+                                            </div>
+                                            <div class="form-group">
+                                                <label><i class="fas fa-lock"></i> Confirm New Password *</label>
+                                                <input 
+                                                    type="password" 
+                                                    v-model="password.confirm" 
+                                                    class="form-control" 
+                                                    required
+                                                    placeholder="Confirm new password"
+                                                >
+                                                <div 
+                                                    class="form-hint error" 
+                                                    v-if="password.new && password.confirm && password.new !== password.confirm"
+                                                >
+                                                    <i class="fas fa-exclamation-circle"></i> Passwords do not match
+                                                </div>
+                                            </div>
+                                            <button 
+                                                type="submit" 
+                                                class="btn btn-primary"
+                                                :disabled="!password.current || !password.new || password.new !== password.confirm"
+                                            >
+                                                <i class="fas fa-key"></i> Change Password
+                                            </button>
+                                        </form>
+                                    </div>
+
+                                    <!-- Two-Factor Authentication Section -->
+                                    <div class="security-section">
+                                        <h4><i class="fas fa-shield-alt"></i> Two-Factor Authentication</h4>
+                                        <div class="security-setting-card">
+                                            <div class="setting-content">
+                                                <div class="setting-info">
+                                                    <div class="setting-title">Two-Factor Authentication</div>
+                                                    <div class="setting-description">
+                                                        <i class="fas fa-info-circle"></i> Add an extra layer of security to your account
+                                                    </div>
+                                                </div>
+                                                <div class="setting-action">
+                                                    <label class="toggle-switch">
+                                                        <input 
+                                                            type="checkbox" 
+                                                            v-model="twoFactorEnabled"
+                                                            @change="toggleTwoFactor"
+                                                        >
+                                                        <span class="slider"></span>
+                                                    </label>
+                                                </div>
+                                            </div>
+                                            <div class="two-factor-status" v-if="twoFactorEnabled">
+                                                <i class="fas fa-shield-alt"></i>
+                                                Two-factor authentication is enabled
+                                            </div>
+                                            <div class="setting-help">
+                                                <i class="fas fa-question-circle"></i>
+                                                When enabled, you'll need to enter a verification code from your authenticator app when signing in.
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Session Management Section -->
+                                    <div class="security-section">
+                                        <h4><i class="fas fa-history"></i> Login History & Sessions</h4>
+                                        <div class="sessions-header">
+                                            <div class="sessions-info">
+                                                <i class="fas fa-info-circle"></i>
+                                                Manage your active sessions and view login history
+                                            </div>
+                                            <button class="btn btn-outline btn-sm" @click="refreshSessions">
+                                                <i class="fas fa-sync-alt"></i> Refresh
+                                            </button>
+                                        </div>
+                                        
+                                        <div class="active-sessions">
+                                            <h5>Active Sessions</h5>
+                                            <div class="session-list">
+                                                <div 
+                                                    v-for="session in activeSessions" 
+                                                    :key="session.id" 
+                                                    class="session-item active"
+                                                >
+                                                    <div class="session-icon">
+                                                        <i class="fas fa-desktop"></i>
+                                                    </div>
+                                                    <div class="session-details">
+                                                        <div class="session-device">{{ session.device }}</div>
+                                                        <div class="session-meta">
+                                                            <span class="session-location">
+                                                                <i class="fas fa-map-marker-alt"></i> {{ session.location }}
+                                                            </span>
+                                                            <span class="session-time">
+                                                                <i class="fas fa-clock"></i> {{ session.time }}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="session-actions">
+                                                        <button 
+                                                            class="btn btn-danger btn-sm" 
+                                                            @click="terminateSession(session.id)"
+                                                            :disabled="session.isCurrent"
+                                                        >
+                                                            <i class="fas fa-times"></i> Terminate
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="login-history">
+                                            <h5>Recent Login History</h5>
+                                            <div class="history-list">
+                                                <div 
+                                                    v-for="session in loginHistory" 
+                                                    :key="session.id" 
+                                                    class="history-item"
+                                                >
+                                                    <div class="history-icon">
+                                                        <i class="fas fa-check-circle"></i>
+                                                    </div>
+                                                    <div class="history-details">
+                                                        <div class="history-device">{{ session.device }}</div>
+                                                        <div class="history-meta">
+                                                            <span class="history-location">
+                                                                <i class="fas fa-map-marker-alt"></i> {{ session.location }}
+                                                            </span>
+                                                            <span class="history-time">
+                                                                <i class="fas fa-clock"></i> {{ session.time }}
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="history-status">
+                                                        <span class="status-badge completed">Completed</span>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% include "User/Chatbot.html" %}
+    {% include "User/Navbar.html" %}
+   
+    <script>
+        const { createApp, ref, computed, onMounted } = Vue;
+
+        createApp({
+            setup() {
+                const activeTab = ref('personal');
+                const twoFactorEnabled = ref(false);
+                const fileInput = ref(null);
+                const profilePicture = ref(null);
+                const darkMode = ref(false);
+                const sidebarOpen = ref(true);
+                const isMobile = ref(false);
+
+                // Format number function
+                const formatNumber = (num) => {
+                    if (!num) return '0';
+                    return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                };
+
+                // Initialize with actual data from Flask template
+                const userData = ref({
+                    name: '{{ userData.name }}',
+                    memberId: '{{ userData.memberId }}',
+                    status: '{{ userData.status }}',
+                    dateJoined: '{{ userData.dateJoined }}',
+                    totalLoans: parseInt('{{ userData.totalLoans }}') || 0,
+                    totalSavings: parseFloat('{{ userData.totalSavings }}') || 0
+                });
+
+                // Initialize employment data from Flask template
+                const employmentInfo = ref({
+                    employeeId: '{{ employmentData.employeeId }}',
+                    department: '{{ employmentData.department }}',
+                    position: '{{ employmentData.position }}',
+                    dateHired: '{{ employmentData.dateHired }}',
+                    status: '{{ employmentData.status }}',
+                    monthlySalary: parseFloat('{{ employmentData.monthlySalary }}') || 0.0
+                });
+
+                // Pre-format the total savings for display
+                const formattedTotalSavings = computed(() => {
+                    return formatNumber(userData.value.totalSavings);
+                });
+
+                const personalInfo = ref({
+                    fullName: '{{ user.fullname }}',
+                    email: '{{ user.email }}',
+                    phone: '{{ user.phone }}',
+                    dateOfBirth: '',
+                    address: '{{ user.address }}'
+                });
+
+                const password = ref({
+                    current: '',
+                    new: '',
+                    confirm: ''
+                });
+
+                const activeSessions = ref([]);
+                const loginHistory = ref([]);
+
+                const userInitials = computed(() => {
+                    if (!userData.value.name) return '';
+                    return userData.value.name.split(' ').map(n => n[0]).join('').toUpperCase();
+                });
+
+                const avatarStyle = computed(() => {
+                    if (!profilePicture.value) {
+                        return {
+                            background: 'linear-gradient(135deg, var(--maroon-primary), var(--maroon-dark))'
+                        };
+                    }
+                    return {};
+                });
+
+                const membershipYears = computed(() => {
+                    return parseInt('{{ membershipYears }}') || 0;
+                });
+
+                // Check screen size
+                const checkScreenSize = () => {
+                    const width = window.innerWidth;
+                    isMobile.value = width < 768;
+                    
+                    if (isMobile.value) {
+                        sidebarOpen.value = false;
+                    } else {
+                        sidebarOpen.value = true;
+                    }
+                };
+
+                // Listen for navbar events
+                const setupNavbarListeners = () => {
+                    // Listen for dark mode changes
+                    window.addEventListener('darkModeChanged', (event) => {
+                        darkMode.value = event.detail.darkMode;
+                    });
+
+                    // Listen for sidebar toggle
+                    window.addEventListener('sidebarToggled', (event) => {
+                        sidebarOpen.value = event.detail.sidebarOpen;
+                    });
+
+                    // Listen for screen size changes
+                    window.addEventListener('resize', checkScreenSize);
+                };
+
+                const triggerFileInput = () => {
+                    fileInput.value.click();
+                };
+
+                const handleFileUpload = (event) => {
+                    const file = event.target.files[0];
+                    if (file) {
+                        if (file.type.startsWith('image/')) {
+                            const reader = new FileReader();
+                            reader.onload = (e) => {
+                                profilePicture.value = e.target.result;
+                                console.log('Profile picture updated:', file.name);
+                            };
+                            reader.readAsDataURL(file);
+                        } else {
+                            alert('Please select a valid image file.');
+                        }
+                    }
+                };
+
+                const updatePersonalInfo = async () => {
+                    try {
+                        const response = await fetch('/api/update-profile', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                fullname: personalInfo.value.fullName,
+                                email: personalInfo.value.email,
+                                phone: personalInfo.value.phone,
+                                address: personalInfo.value.address
+                            })
+                        });
+
+                        const result = await response.json();
+                        
+                        if (response.ok) {
+                            userData.value.name = personalInfo.value.fullName;
+                            alert('Personal information updated successfully!');
+                        } else {
+                            alert('Error updating profile: ' + (result.error || 'Unknown error'));
+                        }
+                    } catch (error) {
+                        console.error('Error updating personal info:', error);
+                        alert('Error updating personal information. Please try again.');
+                    }
+                };
+
+                const resetPersonalInfo = () => {
+                    personalInfo.value = {
+                        fullName: '{{ user.fullname }}',
+                        email: '{{ user.email }}',
+                        phone: '{{ user.phone }}',
+                        dateOfBirth: '',
+                        address: '{{ user.address }}'
+                    };
+                };
+
+                const updateEmploymentInfo = async () => {
+                    try {
+                        const response = await fetch('/api/update-employment', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                department: employmentInfo.value.department,
+                                position: employmentInfo.value.position,
+                                dateHired: employmentInfo.value.dateHired,
+                                status: employmentInfo.value.status,
+                                monthlySalary: employmentInfo.value.monthlySalary
+                            })
+                        });
+
+                        const result = await response.json();
+                        
+                        if (response.ok) {
+                            alert('Employment information updated successfully!');
+                        } else {
+                            alert('Error updating employment info: ' + (result.error || 'Unknown error'));
+                        }
+                    } catch (error) {
+                        console.error('Error updating employment info:', error);
+                        alert('Error updating employment information. Please try again.');
+                    }
+                };
+
+                const resetEmploymentInfo = () => {
+                    employmentInfo.value = {
+                        employeeId: '{{ employmentData.employeeId }}',
+                        department: '{{ employmentData.department }}',
+                        position: '{{ employmentData.position }}',
+                        dateHired: '{{ employmentData.dateHired }}',
+                        status: '{{ employmentData.status }}',
+                        monthlySalary: parseFloat('{{ employmentData.monthlySalary }}') || 0.0
+                    };
+                };
+
+                const changePassword = async () => {
+                    if (password.value.new !== password.value.confirm) {
+                        alert('New passwords do not match!');
+                        return;
+                    }
+
+                    if (password.value.new.length < 8) {
+                        alert('Password must be at least 8 characters long!');
+                        return;
+                    }
+
+                    try {
+                        const response = await fetch('/api/change-password', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                current_password: password.value.current,
+                                new_password: password.value.new
+                            })
+                        });
+
+                        const result = await response.json();
+                        
+                        if (response.ok) {
+                            alert('Password changed successfully!');
+                            password.value = {
+                                current: '',
+                                new: '',
+                                confirm: ''
+                            };
+                        } else {
+                            alert('Error changing password: ' + (result.error || 'Unknown error'));
+                        }
+                    } catch (error) {
+                        console.error('Error changing password:', error);
+                        alert('Error changing password. Please try again.');
+                    }
+                };
+
+                const toggleTwoFactor = () => {
+                    if (twoFactorEnabled.value) {
+                        alert('Two-factor authentication has been enabled');
+                    } else {
+                        alert('Two-factor authentication has been disabled');
+                    }
+                };
+
+                const refreshSessions = () => {
+                    alert('Sessions refreshed!');
+                };
+
+                const terminateSession = (sessionId) => {
+                    activeSessions.value = activeSessions.value.filter(session => session.id !== sessionId);
+                    alert('Session terminated successfully!');
+                };
+
+                onMounted(() => {
+                    console.log('User Profile mounted with data:', userData.value);
+                    
+                    // Initialize screen size check
+                    checkScreenSize();
+                    
+                    // Setup navbar event listeners
+                    setupNavbarListeners();
+                    
+                    // Load saved dark mode preference
+                    const savedDarkMode = localStorage.getItem('darkMode');
+                    if (savedDarkMode === 'true') {
+                        darkMode.value = true;
+                    }
+                });
+
+                return {
+                    activeTab,
+                    twoFactorEnabled,
+                    userData,
+                    personalInfo,
+                    employmentInfo,
+                    password,
+                    activeSessions,
+                    loginHistory,
+                    userInitials,
+                    avatarStyle,
+                    profilePicture,
+                    fileInput,
+                    membershipYears,
+                    darkMode,
+                    sidebarOpen,
+                    isMobile,
+                    formattedTotalSavings,
+                    triggerFileInput,
+                    handleFileUpload,
+                    updatePersonalInfo,
+                    resetPersonalInfo,
+                    updateEmploymentInfo,
+                    resetEmploymentInfo,
+                    changePassword,
+                    toggleTwoFactor,
+                    refreshSessions,
+                    terminateSession
+                };
+            }
+        }).mount('#app');
+    </script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+[
+  {
+    "question": "How do I apply for a loan?",
+    "answer": "You can apply for a loan through the 'Apply for Loan' section. Requirements: Minimum loan ₱5,000; Maximum ₱50,000; 3 months membership; no outstanding balance; processing time 2–3 business days."
+  },
+  {
+    "question": "What are the requirements for a loan?",
+    "answer": "Minimum 3 months membership, updated capital share, valid ID, no delinquent loans for some types, and follows loan limits. Processing time takes 2–3 business days."
+  },
+  {
+    "question": "What is my current loan balance?",
+    "answer": "Your current loan balance is retrieved from the system. Example: ₱18,250. Your next payment is displayed in your payment schedule."
+  },
+  {
+    "question": "What is my payment schedule?",
+    "answer": "Your payment schedule is stored in MySQL and retrieved from your account. Example: Next payment: January 10, 2026 for ₱1,825."
+  },
+  {
+    "question": "Can you tell me about my savings?",
+    "answer": "Your savings balance, interest rate, and crediting date can be viewed inside your Savings Portal. Example: Balance ₱{balance}, Interest Rate {rate}% per year."
+  },
+  {
+    "question": "How do I withdraw my savings?",
+    "answer": "Go to the Withdraw Funds Portal → Login → Savings → Withdraw Funds. Enter the amount and submit your request."
+  },
+  {
+    "question": "I need to contact an administrator",
+    "answer": "You may contact our administrators at +63 995 543 7636 or admin@hianscoop.com. Office hours: Mon–Fri, 8AM–5PM."
+  },
+  {
+    "question": "I forgot my account password",
+    "answer": "Use the 'Forgot Password' option on the login page. If no email arrives, the admin can manually reset your account."
+  },
+  {
+    "question": "My account is locked",
+    "answer": "Accounts get locked after multiple incorrect attempts. Please contact the Cooperative Administrator to unlock your account."
+  },
+  {
+    "question": "I can’t log in even with the correct password",
+    "answer": "Ensure your login details are correct. If the issue continues, your account may need verification by the admin."
+  },
+  {
+    "question": "My member account needs reactivation",
+    "answer": "Inactive or deactivated accounts can only be reactivated by the Cooperative Administrator via the Member Support Portal."
+  },
+  {
+    "question": "I’m not receiving reset or verification emails",
+    "answer": "Check your Spam or Junk folder. If still none, your registered email might need updating by the administrator."
+  },
+  {
+    "question": "What are the available loan types?",
+    "answer": "Available loans: In-Kind Loan (₱50,000), Regular Loan (90% of Capital Share), Emergency Loan (₱25,000), Christmas Loan (₱10,000), Mid-Year Loan (₱10,000), Special Loan (₱100,000), Business Loan (₱100,000)."
+  },
+  {
+    "question": "What are the requirements for each loan type?",
+    "answer": "General requirements: Active member, updated capital share, valid ID, and no delinquent loans. Some loans require additional documents."
+  },
+  {
+    "question": "How do I apply for a cooperative loan?",
+    "answer": "Login to your HIAns CLMS account → Loan Application Portal → Choose Loan Type → Fill out the form → Upload requirements → Submit."
+  },
+  {
+    "question": "I have a system error and the bot cannot answer",
+    "answer": "Thank you for your message! I can help with common questions about loans, savings, and account management. For complex issues, contact support during office hours."
+  }
+]

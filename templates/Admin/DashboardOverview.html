@@ -1,0 +1,2435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HIAns CLMS Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  
+    <style>
+        /* REMOVE ALL WHITE SPACES - ADD THESE FIRST */
+        body {
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        /* CSS VARIABLES - CENTRALIZED DARK MAROON CONTROL */
+        .dashboard-container {
+            --bg-primary: #fdf6e3; /* Light beige */
+            --bg-secondary: #ffffff; /* White */
+            --bg-card: #ffffff; /* White */
+            --text-primary: #2d3748; /* Dark gray/navy */
+            --text-secondary: #4a5568; /* Medium gray */
+            --text-muted: #718096; /* Light gray */
+            --border-color: #e2e8f0; /* Light border */
+            --sidebar-bg: linear-gradient(135deg, #5a0000 0%, #8B0000 100%); /* DARK maroon gradient - LIGHT MODE */
+            --header-bg: #ffffff; /* White */
+            --accent-gold: #D4AF37; /* Gold accent */
+            --navbar-height: 60px;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 70px;
+            
+            /* DARK MAROON COLORS - LIGHT MODE (DEFAULT) */
+            --maroon-primary: #8B0000;
+            --maroon-dark: #5a0000;
+            --maroon-light: #a52a2a;
+            --maroon-badge: #ff4444;
+            --maroon-unread-bg: rgba(139, 0, 0, 0.05);
+            --maroon-button-bg: #8B0000;
+            --maroon-button-hover: #b22222;
+            --maroon-text: #8B0000;
+            --maroon-icon: #8B0000;
+            
+            /* GREEN COLORS - LIGHT MODE */
+            --green-primary: #22543d;
+            --green-light: #38a169;
+            --green-bg: #c6f6d5;
+            --green-text: #22543d;
+        }
+
+        .dashboard-container.dark-mode {
+            --bg-primary: #1a202c; /* Navy blue */
+            --bg-secondary: #2d3748; /* Dark blue-gray */
+            --bg-card: #2d3748; /* Dark blue-gray */
+            --text-primary: #f7fafc; /* White */
+            --text-secondary: #e2e8f0; /* Light gray */
+            --text-muted: #a0aec0; /* Medium gray */
+            --border-color: #4a5568; /* Dark border */
+            --sidebar-bg: linear-gradient(135deg, #1e324b 0%, #283647 100%); /* NAVY BLUE gradient - DARK MODE */
+            --header-bg: #2d3748; /* Dark blue-gray */
+            
+            /* DARK MAROON COLORS - DARK MODE (CONTROL THESE) */
+            --maroon-primary: #e53e3e;      /* Main maroon color */
+            --maroon-dark: #742a2a;         /* Dark maroon */
+            --maroon-light: #fc8181;        /* Light maroon */
+            --maroon-badge: #e53e3e;        /* Badge backgrounds */
+            --maroon-unread-bg: rgba(229, 62, 62, 0.1); /* Unread background */
+            --maroon-button-bg: #e53e3e;    /* Button backgrounds */
+            --maroon-button-hover: #c53030; /* Button hover states */
+            --maroon-text: #e53e3e;         /* Text labels */
+            --maroon-icon: #e53e3e;         /* Icons */
+            
+            /* GREEN COLORS - DARK MODE (FIXED FOR READABILITY) */
+            --green-primary: #68d391;
+            --green-light: #9ae6b4;
+            --green-bg: #22543d;
+            --green-text: #68d391;
+        }
+
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+        }
+
+        /* TOP NAVBAR - STATIC AND FULL WIDTH */
+        .top-navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--header-bg);
+            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1001;
+            height: var(--navbar-height);
+            width: 100vw;
+            box-sizing: border-box;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: background 0.3s ease;
+            z-index: 1002;
+        }
+
+        .menu-toggle:hover {
+            background: var(--bg-secondary);
+        }
+
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+        }
+
+        .logo-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #B8860B;
+            font-style: italic;
+            letter-spacing: 0.5px;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Icon buttons in navbar */
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+            position: relative;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-secondary);
+        }
+
+        /* User Profile in Navbar */
+        .user-profile-navbar {
+            position: relative;
+        }
+
+        .user-avatar-navbar {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--maroon-dark);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .user-avatar-navbar:hover {
+            transform: scale(1.05);
+        }
+
+        .profile-dropdown-navbar {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 200px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .profile-dropdown-navbar.show {
+            display: block;
+        }
+
+        /* Notification and Message Wrappers */
+        .notification-wrapper, .message-wrapper {
+            position: relative;
+        }
+
+        .notification-badge, .message-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: var(--maroon-badge);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .notification-dropdown, .message-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 320px;
+            max-width: 90vw;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            margin-top: 0.5rem;
+            display: none;
+        }
+
+        .notification-dropdown.show, .message-dropdown.show {
+            display: block;
+        }
+
+        .notification-header, .message-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-header h3, .message-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        .mark-read-btn {
+            background: none;
+            border: none;
+            color: var(--maroon-text);
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .mark-read-btn:hover {
+            color: var(--maroon-button-hover);
+        }
+
+        .notification-list, .message-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .notification-item, .message-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .notification-item:hover, .message-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        .notification-item.unread, .message-item.unread {
+            background: var(--maroon-unread-bg);
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .notification-icon {
+            color: var(--maroon-icon);
+            font-size: 1rem;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-message {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* SIDEBAR - FIXED POSITIONING */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--sidebar-bg);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: calc(100vh - var(--navbar-height));
+            top: var(--navbar-height);
+            z-index: 1000;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            overflow: hidden;
+        }
+
+        /* Mobile sidebar behavior */
+        .sidebar.mobile {
+            width: 280px;
+            left: -280px;
+        }
+
+        .sidebar.mobile.mobile-open {
+            left: 0;
+        }
+
+        /* Desktop sidebar behavior */
+        .sidebar:not(.mobile) {
+            left: 0;
+        }
+
+        .sidebar:not(.mobile).collapsed {
+            width: var(--sidebar-collapsed-width);
+        }
+
+        /* Sidebar User Profile Styles */
+        .sidebar-user-profile {
+            padding: 1.5rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background: rgba(255, 255, 255, 0.05);
+            margin: 0.75rem;
+            border-radius: 8px;
+        }
+
+        .user-avatar-sidebar {
+            width: 50px;
+            height: 50px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--maroon-dark);
+            font-size: 1rem;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+
+        .avatar-initials-sidebar {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .user-info-sidebar {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .user-name-sidebar {
+            font-weight: 600;
+            color: white;
+            font-size: 0.95rem;
+            margin-bottom: 0.2rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .user-member-id-sidebar {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.7);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Collapsed Sidebar User Profile */
+        .sidebar-user-profile-collapsed {
+            padding: 1rem 0;
+            display: flex;
+            justify-content: center;
+            position: relative;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+            margin: 0 0.5rem 0.5rem 0.5rem;
+            display: none;
+        }
+
+        .sidebar.collapsed .sidebar-user-profile-collapsed {
+            display: flex;
+        }
+
+        .sidebar.collapsed .sidebar-user-profile {
+            display: none;
+        }
+
+        .user-avatar-sidebar-collapsed {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--maroon-dark);
+            font-size: 0.9rem;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .avatar-initials-sidebar-collapsed {
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        .user-tooltip {
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1001;
+            margin-left: 0.5rem;
+            min-width: 150px;
+        }
+
+        .user-avatar-sidebar-collapsed:hover + .user-tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Navigation */
+        .sidebar-nav {
+            flex: 1;
+            padding: 0.5rem 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            overflow-y: auto;
+        }
+
+        .sidebar.collapsed .sidebar-nav {
+            padding: 0.5rem 0;
+            width: 100%;
+        }
+
+        .sidebar-nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            width: 100%;
+        }
+
+        .sidebar.collapsed .sidebar-nav ul {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .sidebar-nav li {
+            padding: 0.85rem 1.5rem;
+            margin: 0.25rem 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            color: white;
+            position: relative;
+            width: calc(100% - 1.5rem);
+        }
+
+        .sidebar.collapsed .sidebar-nav li {
+            padding: 0.85rem;
+            margin: 0.25rem 0.5rem;
+            justify-content: center;
+            width: calc(100% - 1rem);
+        }
+
+        .sidebar-nav li:hover {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateX(3px);
+        }
+
+        .sidebar.collapsed .sidebar-nav li:hover {
+            transform: scale(1.03);
+        }
+
+        .sidebar-nav li.active {
+            background: rgba(212, 175, 55, 0.25);
+            border-left: 3px solid var(--accent-gold);
+            color: white;
+        }
+
+        .sidebar.collapsed .sidebar-nav li.active {
+            border-left: none;
+            border-radius: 8px;
+            background: rgba(212, 175, 55, 0.3);
+        }
+
+        .menu-icon {
+            font-size: 1.1rem;
+            width: 20px;
+            text-align: center;
+            color: white;
+        }
+
+        .sidebar.collapsed .menu-icon {
+            font-size: 1.2rem;
+            width: auto;
+        }
+
+        .menu-text {
+            font-weight: 500;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .sidebar.collapsed .menu-text {
+            display: none;
+        }
+
+        /* Tooltip for collapsed state */
+        .tooltip {
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s ease;
+            z-index: 1001;
+            margin-left: 0.5rem;
+        }
+
+        .sidebar.collapsed .sidebar-nav li:hover .tooltip {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Sidebar Footer */
+        .sidebar-footer {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            justify-content: center;
+        }
+
+        .sidebar.collapsed .sidebar-footer {
+            padding: 1rem;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 0.75rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 6px;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            transition: all 0.3s ease;
+            font-size: 0.9rem;
+        }
+
+        .sidebar.collapsed .logout-btn {
+            padding: 0.75rem;
+            width: auto;
+        }
+
+        .sidebar.collapsed .logout-btn span {
+            display: none;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Main Content - ADAPTIVE - FIXED */
+        .main-content {
+            flex: 1;
+            min-height: calc(100vh - var(--navbar-height));
+            background: var(--bg-primary);
+            transition: all 0.3s ease;
+            margin-left: 0;
+            width: 100vw;
+            margin-top: var(--navbar-height);
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Desktop behavior */
+        .main-content:not(.mobile) {
+            margin-left: var(--sidebar-width);
+            width: calc(100vw - var(--sidebar-width));
+            padding: 0;
+        }
+
+        .main-content:not(.mobile).sidebar-collapsed {
+            margin-left: var(--sidebar-collapsed-width);
+            width: calc(100vw - var(--sidebar-collapsed-width));
+            padding: 0;
+        }
+
+        /* Mobile behavior */
+        .main-content.mobile {
+            width: 100vw;
+            margin-left: 0;
+            padding: 0;
+        }
+
+        .main-content.mobile.sidebar-open {
+            transform: translateX(280px);
+            width: calc(100vw - 280px);
+            padding: 0;
+        }
+
+        /* Dropdown Item */
+        .dropdown-item {
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        .dropdown-item i {
+            width: 16px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* RESPONSIVE DESIGN */
+        @media (max-width: 1023px) {
+            .notification-dropdown, .message-dropdown {
+                width: 300px;
+                right: -20px;
+            }
+        }
+
+        @media (max-width: 767px) {
+            .top-navbar {
+                padding: 0.75rem 1rem;
+            }
+            
+            .logo-text {
+                display: none;
+            }
+            
+            .navbar-right {
+                gap: 0.25rem;
+            }
+            
+            .notification-dropdown, .message-dropdown {
+                width: 280px;
+                right: -50px;
+                max-width: calc(100vw - 2rem);
+            }
+            
+            .profile-dropdown-navbar {
+                width: 180px;
+                right: 0;
+            }
+            
+            .icon-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 1.1rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .top-navbar {
+                padding: 0.5rem 0.75rem;
+            }
+            
+            .notification-dropdown, .message-dropdown {
+                width: 250px;
+                right: -30px;
+            }
+            
+            .profile-dropdown-navbar {
+                width: 160px;
+            }
+            
+            .user-avatar-navbar {
+                width: 36px;
+                height: 36px;
+                font-size: 0.8rem;
+            }
+        }
+
+        .sidebar * {
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        /* DASHBOARD OVERVIEW STYLES */
+        .dashboard-overview {
+            width: 100%;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: calc(100vh - var(--navbar-height));
+            padding: 20px;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+        }
+
+        .page-title {
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            gap: 20px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+
+        .btn-primary {
+            background: var(--maroon-primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--maroon-button-hover);
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+        }
+
+        .btn-outline:hover {
+            background: var(--bg-secondary);
+            border-color: var(--maroon-primary);
+            color: var(--maroon-primary);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--maroon-primary);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            color: white;
+        }
+
+        .stat-icon.members {
+            background: var(--maroon-primary);
+        }
+
+        .stat-icon.loans {
+            background: var(--green-light);
+        }
+
+        .stat-icon.savings {
+            background: #dd6b20;
+        }
+
+        .stat-icon.pending {
+            background: var(--maroon-light);
+        }
+
+        .stat-content {
+            flex: 1;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .stat-change {
+            font-size: 0.8em;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .positive {
+            color: var(--green-light);
+        }
+
+        /* Charts Section */
+        .charts-section {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+        }
+
+        /* Performance Metrics */
+        .performance-section {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            margin-bottom: 30px;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .metric-card {
+            background: var(--bg-secondary);
+            padding: 25px;
+            border-radius: 8px;
+            text-align: center;
+            border-left: 4px solid var(--maroon-primary);
+        }
+
+        .metric-value {
+            font-size: 2.2em;
+            font-weight: bold;
+            color: var(--maroon-primary);
+            margin-bottom: 8px;
+        }
+
+        .metric-label {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        /* Recent Activity */
+        .recent-activity {
+            background: var(--bg-card);
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border-color);
+            overflow: hidden;
+            padding: 25px;
+        }
+
+        .activity-filters {
+            display: flex;
+            gap: 10px;
+        }
+
+        .filter-btn {
+            padding: 8px 16px;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+
+        .filter-btn.active {
+            background: var(--maroon-primary);
+            color: white;
+            border-color: var(--maroon-primary);
+        }
+
+        .activity-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+
+        .activity-table th,
+        .activity-table td {
+            padding: 15px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .activity-table th {
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .activity-table tr:hover {
+            background: var(--bg-secondary);
+        }
+
+        .activity-date {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 60px;
+        }
+
+        .date-day {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--maroon-primary);
+        }
+
+        .date-month {
+            font-size: 0.8em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        .member-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .member-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .member-id {
+            font-size: 0.8em;
+            color: var(--text-secondary);
+        }
+
+        .loan-type {
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .amount {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .status {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status.pending {
+            background: rgba(255, 149, 0, 0.2);
+            color: #dd6b20;
+        }
+
+        .status.completed {
+            background: rgba(76, 217, 100, 0.2);
+            color: var(--green-light);
+        }
+
+        .status.approved {
+            background: rgba(76, 217, 100, 0.2);
+            color: var(--green-light);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            background: var(--bg-secondary);
+            color: var(--text-primary);
+        }
+
+        .btn-icon:hover {
+            background: var(--maroon-primary);
+            color: white;
+        }
+
+        .btn-icon.success:hover {
+            background: var(--green-light);
+        }
+
+        .btn-icon.danger:hover {
+            background: var(--maroon-light);
+        }
+
+        .view-all {
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border-radius: 12px;
+            width: 600px;
+            max-width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            border: 1px solid var(--border-color);
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg-secondary);
+            border-radius: 12px 12px 0 0;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--text-primary);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            background: var(--bg-secondary);
+            border-radius: 0 0 12px 12px;
+        }
+
+        .close {
+            font-size: 1.5em;
+            cursor: pointer;
+            color: var(--text-secondary);
+            padding: 5px;
+        }
+
+        .close:hover {
+            color: var(--text-primary);
+        }
+
+        .report-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .form-control {
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--maroon-primary);
+            box-shadow: 0 0 0 3px rgba(139, 0, 0, 0.1);
+        }
+
+        .format-options {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+        }
+
+        .format-option {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .charts-section {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .header-actions {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .activity-table {
+                font-size: 0.9em;
+            }
+
+            .activity-table th,
+            .activity-table td {
+                padding: 10px 8px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .activity-filters {
+                flex-wrap: wrap;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .modal-content {
+                margin: 10px;
+                width: calc(100% - 20px);
+            }
+
+            .modal-footer {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Top Navigation Bar - STATIC AND FULL WIDTH -->
+        <div class="top-navbar">
+            <div class="navbar-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="navbar-logo">
+                    <span class="logo-text">HIAns CLMS Admin</span>
+                </div>
+            </div>
+            
+            <div class="navbar-right">
+                <!-- Dark Mode Toggle -->
+                <button class="icon-btn" id="darkModeToggle" title="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                
+                <!-- Notifications -->
+                <div class="notification-wrapper">
+                    <button class="icon-btn" id="notificationsToggle" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge hidden" id="notificationBadge"></span>
+                    </button>
+                    <div class="notification-dropdown" id="notificationDropdown">
+                        <div class="notification-header">
+                            <h3>Notifications</h3>
+                            <button class="mark-read-btn" id="markAllRead">
+                                Mark all as read
+                            </button>
+                        </div>
+                        <div class="notification-list" id="notificationList">
+                            <!-- Notifications will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- User Profile -->
+                <div class="user-profile-navbar">
+                    <div class="user-avatar-navbar" id="userAvatarNavbar">
+                        <!-- Dynamic initials -->
+                    </div>
+                    <div class="profile-dropdown-navbar" id="profileDropdown">
+                        <a href="/admin-profile" class="dropdown-item" id="profileSettings">
+                            <i class="fas fa-user"></i>
+                            <span>Admin Settings</span>
+                        </a>
+                        <a href="/logout" class="dropdown-item" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Static Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <!-- User Profile Section in Sidebar -->
+            <div class="sidebar-user-profile" id="sidebarUserProfile">
+                <div class="user-avatar-sidebar">
+                    <span class="avatar-initials-sidebar" id="sidebarAvatarInitials"><!-- Dynamic --></span>
+                </div>
+                <div class="user-info-sidebar">
+                    <div class="user-name-sidebar" id="sidebarUserName"><!-- Dynamic --></div>
+                    <div class="user-member-id-sidebar" id="sidebarMemberId"><!-- Dynamic --></div>
+                </div>
+            </div>
+
+            <!-- Collapsed User Info (when sidebar is collapsed) -->
+            <div class="sidebar-user-profile-collapsed" id="sidebarUserProfileCollapsed">
+                <div class="user-avatar-sidebar-collapsed">
+                    <span class="avatar-initials-sidebar-collapsed" id="collapsedAvatarInitials"><!-- Dynamic --></span>
+                </div>
+                <div class="user-tooltip">
+                    <div class="tooltip-name" id="tooltipUserName"><!-- Dynamic --></div>
+                    <div class="tooltip-id" id="tooltipMemberId"><!-- Dynamic --></div>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <ul id="sidebarMenu">
+                    <!-- Menu items will be populated here -->
+                </ul>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="logout-btn" id="sidebarLogout">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content" id="mainContent">
+            <div class="dashboard-overview" id="dashboardOverview">
+                <div class="dashboard-header">
+                    <h1 class="page-title">Dashboard Overview</h1>
+                    <div class="header-actions">
+                        <button class="btn btn-outline" id="refreshDataBtn">
+                            <i class="fas fa-sync-alt"></i> Refresh Data
+                        </button>
+                        <button class="btn btn-outline" id="showExportModalBtn">
+                            <i class="fas fa-download"></i> Export Report
+                        </button>
+                        <button class="btn btn-primary" id="viewAnalyticsBtn">
+                            <i class="fas fa-chart-line"></i> View Analytics
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="stats-grid">
+                    <div class="stat-card" id="membersCard">
+                        <div class="stat-icon members">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalMembers">Loading...</div>
+                            <div class="stat-label">TOTAL MEMBERS</div>
+                            <div class="stat-change positive" id="membersChange">
+                                <i class="fas fa-arrow-up"></i> <span id="membersChangeText">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="loansCard">
+                        <div class="stat-icon loans">
+                            <i class="fas fa-file-invoice-dollar"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="activeLoans">Loading...</div>
+                            <div class="stat-label">ACTIVE LOANS</div>
+                            <div class="stat-change" id="loansChange">
+                                <span id="loansChangeText">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="savingsCard">
+                        <div class="stat-icon savings">
+                            <i class="fas fa-piggy-bank"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="totalSavings">Loading...</div>
+                            <div class="stat-label">TOTAL SAVINGS</div>
+                            <div class="stat-change positive" id="savingsChange">
+                                <i class="fas fa-arrow-up"></i> <span id="savingsChangeText">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card" id="pendingCard">
+                        <div class="stat-icon pending">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div class="stat-content">
+                            <div class="stat-number" id="pendingApplications">Loading...</div>
+                            <div class="stat-label">PENDING APPLICATIONS</div>
+                            <div class="stat-change" id="pendingChange">
+                                <span id="pendingChangeText">Loading...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Section -->
+                <div class="charts-section">
+                    <div class="chart-card">
+                        <div class="card-header">
+                            <h3 class="card-title">LOAN TRENDS</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="loanTrendsChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="card-header">
+                            <h3 class="card-title">FUND DISTRIBUTION</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="fundDistributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Metrics -->
+                <div class="performance-section">
+                    <div class="card-header">
+                        <h3 class="card-title">PERFORMANCE METRICS</h3>
+                    </div>
+                    <div class="metrics-grid">
+                        <div class="metric-card">
+                            <div class="metric-value" id="onTimePayments">Loading...</div>
+                            <div class="metric-label">On-Time Payments</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="monthlyDisbursed">Loading...</div>
+                            <div class="metric-label">Monthly Disbursed</div>
+                        </div>
+                        <div class="metric-card">
+                            <div class="metric-value" id="avgProcessingTime">Loading...</div>
+                            <div class="metric-label">Avg. Processing Time</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity -->
+                <div class="recent-activity card">
+                    <div class="card-header">
+                        <h3 class="card-title">RECENT ACTIVITY</h3>
+                        <div class="activity-filters">
+                            <button class="filter-btn active" data-filter="all">All</button>
+                            <button class="filter-btn" data-filter="loans">Loans</button>
+                            <button class="filter-btn" data-filter="savings">Savings</button>
+                        </div>
+                    </div>
+                    
+                    <table class="activity-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Member Name</th>
+                                <th>Type</th>
+                                <th>Amount</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="activityTableBody">
+                            <!-- Activities will be populated by JavaScript -->
+                        </tbody>
+                    </table>
+                    
+                    <div class="view-all">
+                        <button class="btn btn-outline" id="viewAllActivitiesBtn">
+                            <i class="fas fa-list"></i> VIEW ALL ACTIVITIES
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Export Report Modal -->
+                <div class="modal" id="exportModal">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h3>Export Report</h3>
+                            <span class="close" id="closeExportModal">&times;</span>
+                        </div>
+                        <div class="modal-body">
+                            <form class="report-form" id="exportForm">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>Report Type</label>
+                                        <select class="form-control" id="exportReportType" required>
+                                            <option value="loans">Loans Report</option>
+                                            <option value="savings">Savings Report</option>
+                                            <option value="members">Members Report</option>
+                                            <option value="transactions">Transactions Report</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Date Range</label>
+                                        <select class="form-control" id="exportDateRange" required>
+                                            <option value="last7">Last 7 Days</option>
+                                            <option value="last30" selected>Last 30 Days</option>
+                                            <option value="last90">Last 90 Days</option>
+                                            <option value="ytd">Year to Date</option>
+                                            <option value="custom">Custom Range</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row" id="customDateRange" style="display: none;">
+                                    <div class="form-group">
+                                        <label>Start Date</label>
+                                        <input type="date" class="form-control" id="exportStartDate" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>End Date</label>
+                                        <input type="date" class="form-control" id="exportEndDate" required>
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <label>Format</label>
+                                    <div class="format-options">
+                                        <label class="format-option">
+                                            <input type="radio" value="pdf" name="exportFormat" checked> PDF
+                                        </label>
+                                        <label class="format-option">
+                                            <input type="radio" value="excel" name="exportFormat"> Excel
+                                        </label>
+                                        <label class="format-option">
+                                            <input type="radio" value="csv" name="exportFormat"> CSV
+                                        </label>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" id="cancelExportBtn">Cancel</button>
+                            <button class="btn btn-primary" id="exportReportBtn">Export Report</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Menu configuration for Admin
+        const menuItems = [
+            { id: 'dashboard', text: 'Dashboard Overview', icon: 'fas fa-chart-line', url: '/DashboardOverview' },
+            { id: 'loans', text: 'Loan Management', icon: 'fas fa-file-invoice-dollar', url: '/LoanManagement' },
+            { id: 'members', text: 'Members Management', icon: 'fas fa-users', url: '/MembersManagement' },
+            { id: 'reports', text: 'Reports & Analytics', icon: 'fas fa-chart-bar', url: '/ReportsAnalytics' },
+            { id: 'savings', text: 'Savings & Capital', icon: 'fas fa-piggy-bank', url: '/SavingsCapital' },
+            { id: 'settings', text: 'System Settings', icon: 'fas fa-cogs', url: '/Settings' }
+        ];
+
+        // State
+        let darkMode = false;
+        let sidebarOpen = true;
+        let isMobile = false;
+
+        // DOM Elements
+        const dashboardContainer = document.querySelector('.dashboard-container');
+        const menuToggle = document.getElementById('menuToggle');
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        const sidebarMenu = document.getElementById('sidebarMenu');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const notificationList = document.getElementById('notificationList');
+        const notificationBadge = document.getElementById('notificationBadge');
+        const sidebarLogout = document.getElementById('sidebarLogout');
+
+        // Initialize the navigation
+        function initNavigation() {
+            loadMenuItems();
+            loadUserInfo();
+            loadNotifications();
+            setupEventListeners();
+            checkScreenSize();
+            setActiveMenu();
+            
+            if (!isMobile) {
+                sidebar.classList.remove('collapsed');
+                mainContent.classList.remove('sidebar-collapsed');
+            }
+        }
+
+        // Load user information
+        function loadUserInfo() {
+            // Mock admin data
+            const adminData = {
+                name: "Admin User",
+                memberId: "ADMIN-001",
+                initials: "AU"
+            };
+            
+            // Update navbar avatar
+            document.getElementById('userAvatarNavbar').textContent = adminData.initials;
+            
+            // Update sidebar user info
+            document.getElementById('sidebarAvatarInitials').textContent = adminData.initials;
+            document.getElementById('sidebarUserName').textContent = adminData.name;
+            document.getElementById('sidebarMemberId').textContent = adminData.memberId;
+            
+            // Update collapsed sidebar user info
+            document.getElementById('collapsedAvatarInitials').textContent = adminData.initials;
+            document.getElementById('tooltipUserName').textContent = adminData.name;
+            document.getElementById('tooltipMemberId').textContent = adminData.memberId;
+        }
+
+        // Load menu items
+        function loadMenuItems() {
+            sidebarMenu.innerHTML = '';
+            menuItems.forEach(item => {
+                const li = document.createElement('li');
+                li.dataset.id = item.id;
+                li.innerHTML = `
+                    <a href="${item.url}" style="text-decoration: none; color: inherit; display: flex; align-items: center; gap: 0.75rem; width: 100%;">
+                        <span class="menu-icon">
+                            <i class="${item.icon}"></i>
+                        </span>
+                        <span class="menu-text">${item.text}</span>
+                        <div class="tooltip">${item.text}</div>
+                    </a>
+                `;
+                sidebarMenu.appendChild(li);
+            });
+        }
+
+        // Load notifications dynamically
+        function loadNotifications() {
+            // Mock notifications data for admin
+            const notifications = [
+                {
+                    id: 1,
+                    title: "New Loan Application",
+                    message: "A new loan application requires your review.",
+                    type: "info",
+                    is_read: false,
+                    created_date: "30 minutes ago"
+                },
+                {
+                    id: 2,
+                    title: "System Update Available",
+                    message: "A new system update is ready for installation.",
+                    type: "warning",
+                    is_read: false,
+                    created_date: "2 hours ago"
+                },
+                {
+                    id: 3,
+                    title: "Monthly Report Generated",
+                    message: "The monthly financial report has been generated.",
+                    type: "success",
+                    is_read: true,
+                    created_date: "1 day ago"
+                },
+                {
+                    id: 4,
+                    title: "Member Registration",
+                    message: "5 new members registered today.",
+                    type: "info",
+                    is_read: false,
+                    created_date: "3 hours ago"
+                }
+            ];
+            
+            updateNotificationsUI(notifications);
+        }
+
+        function updateNotificationsUI(notifications) {
+            notificationList.innerHTML = '';
+            
+            const unreadCount = notifications.filter(n => !n.is_read).length;
+            
+            if (unreadCount > 0) {
+                notificationBadge.textContent = unreadCount;
+                notificationBadge.classList.remove('hidden');
+            } else {
+                notificationBadge.classList.add('hidden');
+            }
+            
+            if (notifications.length === 0) {
+                notificationList.innerHTML = '<div class="notification-item"><div class="notification-content"><div class="notification-title">No notifications</div></div></div>';
+                return;
+            }
+            
+            notifications.forEach(notification => {
+                const notificationItem = document.createElement('div');
+                notificationItem.className = `notification-item ${!notification.is_read ? 'unread' : ''}`;
+                notificationItem.dataset.id = notification.id;
+                
+                const iconClass = getNotificationIcon(notification.type);
+                
+                notificationItem.innerHTML = `
+                    <div class="notification-icon">
+                        <i class="${iconClass}"></i>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">${notification.title}</div>
+                        <div class="notification-message">${notification.message}</div>
+                        <div class="notification-time">${notification.created_date}</div>
+                    </div>
+                `;
+                
+                notificationItem.addEventListener('click', () => markNotificationAsRead(notification.id));
+                notificationList.appendChild(notificationItem);
+            });
+        }
+
+        function getNotificationIcon(notificationType) {
+            const icons = {
+                'info': 'fas fa-info-circle',
+                'warning': 'fas fa-exclamation-triangle',
+                'success': 'fas fa-check-circle',
+                'error': 'fas fa-times-circle'
+            };
+            return icons[notificationType] || 'fas fa-bell';
+        }
+
+        function markNotificationAsRead(notificationId) {
+            console.log(`Marking notification ${notificationId} as read`);
+            // In a real application, you would make an API call here
+            loadNotifications(); // Refresh notifications
+        }
+
+        function markAllNotificationsAsRead() {
+            console.log("Marking all notifications as read");
+            // In a real application, you would make an API call here
+            loadNotifications(); // Refresh notifications
+        }
+
+        // Set active menu based on current URL
+        function setActiveMenu() {
+            const currentPath = window.location.pathname;
+            let activeMenuId = 'dashboard';
+            
+            const urlToMenuMap = {
+                '/DashboardOverview': 'dashboard',
+                '/LoanManagement': 'loans',
+                '/MembersManagement': 'members',
+                '/ReportsAnalytics': 'reports',
+                '/SavingsCapital': 'savings',
+                '/Settings': 'settings'
+            };
+            
+            // Extract filename from path
+            const pathParts = currentPath.split('/');
+            const fileName = pathParts[pathParts.length - 1];
+            
+            activeMenuId = urlToMenuMap['/' + fileName] || 'dashboard';
+
+            // Update active state in sidebar
+            document.querySelectorAll('#sidebarMenu li').forEach(li => {
+                if (li.dataset.id === activeMenuId) {
+                    li.classList.add('active');
+                } else {
+                    li.classList.remove('active');
+                }
+            });
+        }
+
+        // Toggle sidebar
+        function toggleSidebar() {
+            sidebarOpen = !sidebarOpen;
+            
+            if (isMobile) {
+                sidebar.classList.toggle('mobile-open', sidebarOpen);
+                mainContent.classList.toggle('sidebar-open', sidebarOpen);
+            } else {
+                sidebar.classList.toggle('collapsed', !sidebarOpen);
+                mainContent.classList.toggle('sidebar-collapsed', !sidebarOpen);
+                
+                // Toggle user profile display
+                const sidebarUserProfile = document.getElementById('sidebarUserProfile');
+                const sidebarUserProfileCollapsed = document.getElementById('sidebarUserProfileCollapsed');
+                
+                if (sidebarOpen) {
+                    sidebarUserProfile.style.display = 'flex';
+                    sidebarUserProfileCollapsed.style.display = 'none';
+                } else {
+                    sidebarUserProfile.style.display = 'none';
+                    sidebarUserProfileCollapsed.style.display = 'flex';
+                }
+            }
+        }
+
+        // Toggle dark mode
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            dashboardContainer.classList.toggle('dark-mode', darkMode);
+            darkModeToggle.querySelector('i').className = darkMode ? 'fas fa-sun' : 'fas fa-moon';
+            localStorage.setItem('darkMode', darkMode);
+        }
+
+        // Check screen size
+        function checkScreenSize() {
+            const width = window.innerWidth;
+            isMobile = width < 768;
+            
+            sidebar.classList.toggle('mobile', isMobile);
+            mainContent.classList.toggle('mobile', isMobile);
+            
+            if (isMobile) {
+                sidebarOpen = false;
+                sidebar.classList.remove('mobile-open');
+                mainContent.classList.remove('sidebar-open');
+            } else {
+                sidebarOpen = true;
+                sidebar.classList.remove('collapsed');
+                mainContent.classList.remove('sidebar-collapsed');
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Menu toggle
+            menuToggle.addEventListener('click', toggleSidebar);
+
+            // Dark mode toggle
+            darkModeToggle.addEventListener('click', toggleDarkMode);
+
+            // Notification toggle
+            document.getElementById('notificationsToggle').addEventListener('click', (e) => {
+                e.stopPropagation();
+                notificationDropdown.classList.toggle('show');
+                profileDropdown.classList.remove('show');
+            });
+
+            // Mark all as read
+            document.getElementById('markAllRead').addEventListener('click', (e) => {
+                e.stopPropagation();
+                markAllNotificationsAsRead();
+            });
+
+            // Profile toggle
+            document.getElementById('userAvatarNavbar').addEventListener('click', (e) => {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('show');
+                notificationDropdown.classList.remove('show');
+            });
+
+            // Sidebar logout button
+            sidebarLogout.addEventListener('click', () => {
+                console.log("Admin logging out...");
+                // In a real application, you would redirect to logout endpoint
+                alert("Admin logout functionality would be implemented here");
+            });
+
+            // Navbar logout button
+            document.getElementById('logoutBtn').addEventListener('click', (e) => {
+                e.preventDefault();
+                console.log("Admin logging out...");
+                // In a real application, you would redirect to logout endpoint
+                alert("Admin logout functionality would be implemented here");
+            });
+
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', () => {
+                notificationDropdown.classList.remove('show');
+                profileDropdown.classList.remove('show');
+            });
+
+            // Prevent dropdowns from closing when clicking inside them
+            [notificationDropdown, profileDropdown].forEach(dropdown => {
+                dropdown.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                });
+            });
+
+            // Window resize
+            window.addEventListener('resize', checkScreenSize);
+
+            // Refresh notifications every 30 seconds
+            setInterval(loadNotifications, 30000);
+        }
+
+        // Load saved dark mode preference
+        function loadDarkModePreference() {
+            const savedDarkMode = localStorage.getItem('darkMode');
+            if (savedDarkMode === 'true') {
+                darkMode = true;
+                dashboardContainer.classList.add('dark-mode');
+                darkModeToggle.querySelector('i').className = 'fas fa-sun';
+            }
+        }
+
+        // DASHBOARD OVERVIEW JAVASCRIPT
+        // Chart instances
+        let loanTrendsChart = null;
+        let fundDistributionChart = null;
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialize navigation
+            loadDarkModePreference();
+            initNavigation();
+            
+            // Load dashboard data from database
+            loadDashboardData();
+            
+            // Set up event listeners for dashboard
+            setupDashboardEventListeners();
+        });
+
+        // Load dashboard data from Flask API
+        async function loadDashboardData() {
+            try {
+                const response = await fetch('/api/admin-dashboard-data');
+                const data = await response.json();
+                
+                if (data.success) {
+                    updateDashboardStats(data);
+                    updatePerformanceMetrics(data);
+                    updateRecentActivity(data);
+                    initCharts(data);
+                } else {
+                    console.error('Failed to load dashboard data:', data.error);
+                    showErrorState();
+                }
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+                showErrorState();
+            }
+        }
+
+        // Update dashboard statistics
+        function updateDashboardStats(data) {
+            const stats = data.stats;
+            const growth = data.growth;
+            
+            // Update stat cards
+            document.getElementById('totalMembers').textContent = stats.total_users.toLocaleString();
+            document.getElementById('activeLoans').textContent = stats.active_loans.toLocaleString();
+            document.getElementById('totalSavings').textContent = `₱${(stats.total_savings / 1000000).toFixed(1)}M`;
+            document.getElementById('pendingApplications').textContent = stats.pending_loans.toLocaleString();
+            
+            // Update change indicators
+            document.getElementById('membersChangeText').textContent = `${growth.users}% from last month`;
+            document.getElementById('loansChangeText').textContent = `${stats.pending_loans} pending approval`;
+            document.getElementById('savingsChangeText').textContent = `+${growth.savings}% this month`;
+            document.getElementById('pendingChangeText').textContent = 'Needs Immediate Action';
+        }
+
+        // Update performance metrics
+        function updatePerformanceMetrics(data) {
+            // These would typically come from the database
+            // For now, using placeholder values that could be calculated from actual data
+            document.getElementById('onTimePayments').textContent = '98.2%';
+            document.getElementById('monthlyDisbursed').textContent = '₱2.1M';
+            document.getElementById('avgProcessingTime').textContent = '2.4 Days';
+        }
+
+        // Update recent activity table
+        function updateRecentActivity(data) {
+            const tableBody = document.getElementById('activityTableBody');
+            tableBody.innerHTML = '';
+            
+            // Combine recent users and applications for activity feed
+            const activities = [];
+            
+            // Add recent users as registration activities
+            if (data.recent_users) {
+                data.recent_users.forEach(user => {
+                    activities.push({
+                        id: user.id,
+                        date: new Date(user.date_joined).toLocaleDateString('en-US', { day: 'numeric', month: 'short' }).toUpperCase(),
+                        memberName: user.name,
+                        memberId: user.member_id,
+                        type: 'Member Registration',
+                        amount: 'N/A',
+                        status: 'Completed',
+                        category: 'members'
+                    });
+                });
+            }
+            
+            // Add recent loan applications
+            if (data.recent_applications) {
+                data.recent_applications.forEach(app => {
+                    activities.push({
+                        id: app.id,
+                        date: new Date(app.application_date).toLocaleDateString('en-US', { day: 'numeric', month: 'short' }).toUpperCase(),
+                        memberName: app.applicant,
+                        memberId: 'N/A',
+                        type: app.loan_type,
+                        amount: `₱${app.amount.toLocaleString()}`,
+                        status: app.status.charAt(0).toUpperCase() + app.status.slice(1),
+                        category: 'loans'
+                    });
+                });
+            }
+            
+            // Sort by date (newest first) and take first 6
+            activities.sort((a, b) => new Date(b.date) - new Date(a.date));
+            const recentActivities = activities.slice(0, 6);
+            
+            // Populate table
+            recentActivities.forEach(activity => {
+                const row = document.createElement('tr');
+                
+                let actionButtons = '';
+                if (activity.status === 'Pending') {
+                    actionButtons = `
+                        <button class="btn-icon" onclick="viewActivity(${activity.id})" title="View Details">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn-icon success" onclick="approveActivity(${activity.id})" title="Approve">
+                            <i class="fas fa-check"></i>
+                        </button>
+                        <button class="btn-icon danger" onclick="rejectActivity(${activity.id})" title="Reject">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    `;
+                } else {
+                    actionButtons = `
+                        <button class="btn-icon" onclick="viewActivity(${activity.id})" title="View Details">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    `;
+                }
+                
+                row.innerHTML = `
+                    <td>
+                        <div class="activity-date">
+                            <div class="date-day">${activity.date.split(' ')[0]}</div>
+                            <div class="date-month">${activity.date.split(' ')[1]}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="member-info">
+                            <div class="member-name">${activity.memberName}</div>
+                            <div class="member-id">${activity.memberId}</div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="loan-type">${activity.type}</div>
+                    </td>
+                    <td>
+                        <div class="amount">${activity.amount}</div>
+                    </td>
+                    <td>
+                        <span class="status ${activity.status.toLowerCase()}">
+                            ${activity.status}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="action-buttons">
+                            ${actionButtons}
+                        </div>
+                    </td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Initialize charts with real data
+        function initCharts(data) {
+            // Loan Trends Chart - using sample data that would come from database
+            const loanTrendsCtx = document.getElementById('loanTrendsChart').getContext('2d');
+            loanTrendsChart = new Chart(loanTrendsCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [
+                        {
+                            label: 'Emergency Loans',
+                            data: [12, 19, 15, 17, 14, 15, 20, 18, 16, 19, 21, 23],
+                            borderColor: '#DAA520',
+                            backgroundColor: 'rgba(218, 165, 32, 0.1)',
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: 'Regular Loans',
+                            data: [8, 12, 10, 14, 16, 18, 15, 17, 20, 22, 19, 24],
+                            borderColor: '#654321',
+                            backgroundColor: 'rgba(101, 67, 33, 0.1)',
+                            tension: 0.3,
+                            fill: true
+                        },
+                        {
+                            label: 'Calamity Loans',
+                            data: [5, 7, 6, 9, 8, 10, 12, 15, 13, 11, 9, 7],
+                            borderColor: '#800020',
+                            backgroundColor: 'rgba(128, 0, 32, 0.1)',
+                            tension: 0.3,
+                            fill: true
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    }
+                }
+            });
+
+            // Fund Distribution Chart - using sample data
+            const fundDistributionCtx = document.getElementById('fundDistributionChart').getContext('2d');
+            fundDistributionChart = new Chart(fundDistributionCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Emergency Loans', 'Regular Loans', 'Calamity Loans', 'Loan in Kind', 'Special Loans'],
+                    datasets: [{
+                        data: [35, 25, 15, 10, 15],
+                        backgroundColor: [
+                            '#DAA520',
+                            '#654321',
+                            '#800020',
+                            '#F5F5DC',
+                            '#000080'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Show error state when data fails to load
+        function showErrorState() {
+            document.getElementById('totalMembers').textContent = 'Error';
+            document.getElementById('activeLoans').textContent = 'Error';
+            document.getElementById('totalSavings').textContent = 'Error';
+            document.getElementById('pendingApplications').textContent = 'Error';
+            
+            document.getElementById('onTimePayments').textContent = 'Error';
+            document.getElementById('monthlyDisbursed').textContent = 'Error';
+            document.getElementById('avgProcessingTime').textContent = 'Error';
+            
+            document.getElementById('activityTableBody').innerHTML = `
+                <tr>
+                    <td colspan="6" style="text-align: center; color: var(--text-muted);">
+                        <i class="fas fa-exclamation-triangle"></i> Failed to load activity data
+                    </td>
+                </tr>
+            `;
+        }
+
+        // Set up all event listeners for dashboard
+        function setupDashboardEventListeners() {
+            // Refresh data button
+            document.getElementById('refreshDataBtn').addEventListener('click', function() {
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+                this.disabled = true;
+                
+                loadDashboardData().finally(() => {
+                    this.innerHTML = '<i class="fas fa-sync-alt"></i> Refresh Data';
+                    this.disabled = false;
+                });
+            });
+            
+            // Export modal buttons
+            document.getElementById('showExportModalBtn').addEventListener('click', showExportModal);
+            document.getElementById('closeExportModal').addEventListener('click', closeExportModal);
+            document.getElementById('cancelExportBtn').addEventListener('click', closeExportModal);
+            document.getElementById('exportReportBtn').addEventListener('click', exportReport);
+            
+            // View analytics button
+            document.getElementById('viewAnalyticsBtn').addEventListener('click', viewAnalytics);
+            
+            // View all activities button
+            document.getElementById('viewAllActivitiesBtn').addEventListener('click', viewAllActivities);
+            
+            // Activity filter buttons
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // Update active state
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    // Filter activities
+                    const filter = this.getAttribute('data-filter');
+                    filterActivities(filter);
+                });
+            });
+            
+            // Custom date range toggle
+            document.getElementById('exportDateRange').addEventListener('change', function() {
+                const customDateRange = document.getElementById('customDateRange');
+                if (this.value === 'custom') {
+                    customDateRange.style.display = 'grid';
+                } else {
+                    customDateRange.style.display = 'none';
+                }
+            });
+
+            // Stat card clicks
+            document.getElementById('membersCard').addEventListener('click', function() {
+                window.location.href = '/MembersManagement';
+            });
+            
+            document.getElementById('loansCard').addEventListener('click', function() {
+                window.location.href = '/LoanManagement';
+            });
+            
+            document.getElementById('savingsCard').addEventListener('click', function() {
+                window.location.href = '/SavingsCapital';
+            });
+            
+            document.getElementById('pendingCard').addEventListener('click', function() {
+                window.location.href = '/LoanManagement';
+            });
+        }
+
+        // Filter activities
+        function filterActivities(filter) {
+            const rows = document.querySelectorAll('#activityTableBody tr');
+            
+            rows.forEach(row => {
+                const typeCell = row.querySelector('.loan-type');
+                if (typeCell) {
+                    const type = typeCell.textContent.toLowerCase();
+                    const isLoan = type.includes('loan');
+                    const isSavings = type.includes('savings') || type.includes('registration');
+                    
+                    if (filter === 'all') {
+                        row.style.display = '';
+                    } else if (filter === 'loans' && isLoan) {
+                        row.style.display = '';
+                    } else if (filter === 'savings' && isSavings) {
+                        row.style.display = '';
+                    } else {
+                        row.style.display = 'none';
+                    }
+                }
+            });
+        }
+
+        // Show export modal
+        function showExportModal() {
+            document.getElementById('exportModal').classList.add('active');
+        }
+
+        // Close export modal
+        function closeExportModal() {
+            document.getElementById('exportModal').classList.remove('active');
+        }
+
+        // Export report
+        function exportReport() {
+            const reportType = document.getElementById('exportReportType').value;
+            const dateRange = document.getElementById('exportDateRange').value;
+            const format = document.querySelector('input[name="exportFormat"]:checked').value;
+            
+            alert(`Exporting ${reportType} report as ${format.toUpperCase()} for ${dateRange} date range`);
+            closeExportModal();
+        }
+
+        // View analytics
+        function viewAnalytics() {
+            window.location.href = '/ReportsAnalytics';
+        }
+
+        // View all activities
+        function viewAllActivities() {
+            // This would typically open a detailed activity log page
+            alert('Opening full activities list...');
+        }
+
+        // Activity functions
+        function viewActivity(activityId) {
+            alert(`Viewing details for activity #${activityId}`);
+        }
+
+        function approveActivity(activityId) {
+            if (confirm(`Are you sure you want to approve this application?`)) {
+                // In a real application, you would make an API call here
+                alert('Application approved successfully!');
+                loadDashboardData(); // Refresh data
+            }
+        }
+
+        function rejectActivity(activityId) {
+            if (confirm(`Are you sure you want to reject this application?`)) {
+                // In a real application, you would make an API call here
+                alert('Application rejected!');
+                loadDashboardData(); // Refresh data
+            }
+        }
+    </script>
+</body>
+</html>

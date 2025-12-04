@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Navbar - HIAns CLMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS VARIABLES - CENTRALIZED DARK MAROON CONTROL */
+        .dashboard-container {
+            --bg-primary: #fdf6e3;
+            --bg-secondary: #ffffff;
+            --bg-card: #ffffff;
+            --text-primary: #2d3748;
+            --text-secondary: #4a5568;
+            --text-muted: #718096;
+            --border-color: #e2e8f0;
+            --sidebar-bg: linear-gradient(135deg, #5a0000 0%, #8B0000 100%);
+            --header-bg: #ffffff;
+            --accent-gold: #D4AF37;
+            --navbar-height: 60px;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 70px;
+            
+            /* DARK MAROON COLORS - LIGHT MODE (DEFAULT) */
+            --maroon-primary: #8B0000;
+            --maroon-dark: #5a0000;
+            --maroon-light: #a52a2a;
+            --maroon-badge: #ff4444;
+            --maroon-unread-bg: rgba(139, 0, 0, 0.05);
+            --maroon-button-bg: #8B0000;
+            --maroon-button-hover: #b22222;
+            --maroon-text: #8B0000;
+            --maroon-icon: #8B0000;
+            
+            /* GREEN COLORS - LIGHT MODE */
+            --green-primary: #22543d;
+            --green-light: #38a169;
+            --green-bg: #c6f6d5;
+            --green-text: #22543d;
+        }
+
+        .dashboard-container.dark-mode {
+            --bg-primary: #1a202c;
+            --bg-secondary: #2d3748;
+            --bg-card: #2d3748;
+            --text-primary: #f7fafc;
+            --text-secondary: #e2e8f0;
+            --text-muted: #a0aec0;
+            --border-color: #4a5568;
+            --sidebar-bg: linear-gradient(135deg, #1e324b 0%, #283647 100%);
+            --header-bg: #2d3748;
+            
+            /* DARK MAROON COLORS - DARK MODE */
+            --maroon-primary: #e53e3e;
+            --maroon-dark: #742a2a;
+            --maroon-light: #fc8181;
+            --maroon-badge: #e53e3e;
+            --maroon-unread-bg: rgba(229, 62, 62, 0.1);
+            --maroon-button-bg: #e53e3e;
+            --maroon-button-hover: #c53030;
+            --maroon-text: #e53e3e;
+            --maroon-icon: #e53e3e;
+            
+            /* GREEN COLORS - DARK MODE */
+            --green-primary: #68d391;
+            --green-light: #9ae6b4;
+            --green-bg: #22543d;
+            --green-text: #68d391;
+        }
+
+        .dashboard-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+
+        /* TOP NAVBAR - STATIC AND FULL WIDTH */
+        .top-navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--header-bg);
+            padding: 0.75rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1001;
+            height: var(--navbar-height);
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .navbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 4px;
+            transition: background 0.3s ease;
+            z-index: 1002;
+        }
+
+        .menu-toggle:hover {
+            background: var(--bg-secondary);
+        }
+
+        .navbar-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+        }
+
+        .logo-text {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #B8860B;
+            font-style: italic;
+            letter-spacing: 0.5px;
+        }
+
+        .navbar-right {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Icon buttons in navbar */
+        .icon-btn {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+            position: relative;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .icon-btn:hover {
+            background: var(--bg-secondary);
+        }
+
+        /* User Profile in Navbar */
+        .user-profile-navbar {
+            position: relative;
+        }
+
+        .user-avatar-navbar {
+            width: 40px;
+            height: 40px;
+            background: var(--accent-gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            color: var(--maroon-dark);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .user-avatar-navbar:hover {
+            transform: scale(1.05);
+        }
+
+        .profile-dropdown-navbar {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 200px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            margin-top: 0.5rem;
+        }
+
+        /* Notification and Message Wrappers */
+        .notification-wrapper, .message-wrapper {
+            position: relative;
+        }
+
+        .notification-badge, .message-badge {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            background: var(--maroon-badge);
+            color: white;
+            border-radius: 50%;
+            width: 18px;
+            height: 18px;
+            font-size: 0.7rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        .notification-dropdown, .message-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 320px;
+            max-width: 90vw;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            z-index: 1000;
+            margin-top: 0.5rem;
+        }
+
+        .notification-header, .message-header {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notification-header h3, .message-header h3 {
+            margin: 0;
+            font-size: 1rem;
+            color: var(--text-primary);
+        }
+
+        .mark-read-btn {
+            background: none;
+            border: none;
+            color: var(--maroon-text);
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+
+        .mark-read-btn:hover {
+            color: var(--maroon-button-hover);
+        }
+
+        .notification-list, .message-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .notification-item, .message-item {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .notification-item:hover, .message-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        .notification-item.unread, .message-item.unread {
+            background: var(--maroon-unread-bg);
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .notification-icon {
+            color: var(--maroon-icon);
+            font-size: 1rem;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 500;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .notification-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .message-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--maroon-button-bg);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            flex-shrink: 0;
+        }
+
+        .message-content {
+            flex: 1;
+        }
+
+        .message-sender {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+        }
+
+        .message-preview {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .message-time {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* Dropdown Item */
+        .dropdown-item {
+            padding: 0.75rem 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+            transition: background 0.3s ease;
+            color: var(--text-primary);
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg-secondary);
+        }
+
+        .dropdown-item i {
+            width: 16px;
+            text-align: center;
+            color: var(--text-muted);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* RESPONSIVE DESIGN FOR NAVBAR */
+        /* Tablet Styles (768px - 1023px) */
+        @media (max-width: 1023px) {
+            .notification-dropdown, .message-dropdown {
+                width: 300px;
+                right: -20px;
+            }
+        }
+
+        /* Mobile Styles (767px and below) */
+        @media (max-width: 767px) {
+            .top-navbar {
+                padding: 0.75rem 1rem;
+            }
+            
+            .logo-text {
+                display: none;
+            }
+            
+            .navbar-right {
+                gap: 0.25rem;
+            }
+            
+            .notification-dropdown, .message-dropdown {
+                width: 280px;
+                right: -50px;
+                max-width: calc(100vw - 2rem);
+            }
+            
+            .profile-dropdown-navbar {
+                width: 180px;
+                right: 0;
+            }
+            
+            .icon-btn {
+                width: 36px;
+                height: 36px;
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Small Mobile Styles (480px and below) */
+        @media (max-width: 480px) {
+            .top-navbar {
+                padding: 0.5rem 0.75rem;
+            }
+            
+            .notification-dropdown, .message-dropdown {
+                width: 250px;
+                right: -30px;
+            }
+            
+            .profile-dropdown-navbar {
+                width: 160px;
+            }
+            
+            .user-avatar-navbar {
+                width: 36px;
+                height: 36px;
+                font-size: 0.8rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Top Navigation Bar - STATIC AND FULL WIDTH -->
+        <div class="top-navbar">
+            <div class="navbar-left">
+                <button class="menu-toggle" id="menuToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="navbar-logo">
+                    <span class="logo-text">HIAns CLMS</span>
+                </div>
+            </div>
+            
+            <div class="navbar-right">
+                <!-- Dark Mode Toggle -->
+                <button class="icon-btn" id="darkModeToggle" title="Toggle Dark Mode">
+                    <i class="fas fa-moon"></i>
+                </button>
+                
+                <!-- Notifications -->
+                <div class="notification-wrapper">
+                    <button class="icon-btn" id="notificationsToggle" title="Notifications">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge hidden" id="notificationBadge"></span>
+                    </button>
+                    <div class="notification-dropdown hidden" id="notificationDropdown">
+                        <div class="notification-header">
+                            <h3>Notifications</h3>
+                            <button class="mark-read-btn" id="markAllRead">
+                                Mark all as read
+                            </button>
+                        </div>
+                        <div class="notification-list" id="notificationList">
+                            <!-- Notifications will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Messages -->
+                <div class="message-wrapper">
+                    <button class="icon-btn" id="messagesToggle" title="Messages">
+                        <i class="fas fa-envelope"></i>
+                        <span class="message-badge hidden" id="messageBadge"></span>
+                    </button>
+                    <div class="message-dropdown hidden" id="messageDropdown">
+                        <div class="message-header">
+                            <h3>Messages</h3>
+                            <button class="mark-read-btn" id="markAllMessagesRead">
+                                Mark all as read
+                            </button>
+                        </div>
+                        <div class="message-list" id="messageList">
+                            <!-- Messages will be populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- User Profile -->
+                <div class="user-profile-navbar">
+                    <div class="user-avatar-navbar" id="userAvatarNavbar">
+                        JD
+                    </div>
+                    <div class="profile-dropdown-navbar hidden" id="profileDropdown">
+                        <div class="dropdown-item" id="profileSettings">
+                            <i class="fas fa-user"></i>
+                            <span>Profile Settings</span>
+                        </div>
+                        <div class="dropdown-item" id="logoutBtn">
+                            <i class="fas fa-sign-out-alt"></i>
+                            <span>Logout</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content Area (Placeholder) -->
+        <div style="margin-top: 60px; padding: 2rem;">
+            <h1>Main Content Area</h1>
+            <p>This is where your main content will go. The navbar is fixed at the top.</p>
+        </div>
+    </div>
+
+    <script>
+        // State
+        let darkMode = false;
+
+        // DOM Elements
+        const dashboardContainer = document.querySelector('.dashboard-container');
+        const menuToggle = document.getElementById('menuToggle');
+        const darkModeToggle = document.getElementById('darkModeToggle');
+        const notificationDropdown = document.getElementById('notificationDropdown');
+        const messageDropdown = document.getElementById('messageDropdown');
+        const profileDropdown = document.getElementById('profileDropdown');
+        const notificationList = document.getElementById('notificationList');
+        const messageList = document.getElementById('messageList');
+        const notificationBadge = document.getElementById('notificationBadge');
+        const messageBadge = document.getElementById('messageBadge');
+
+        // Initialize the navbar
+        function initNavbar() {
+            loadNotifications();
+            loadMessages();
+            setupEventListeners();
+        }
+
+        // Load notifications dynamically
+        function loadNotifications() {
+            // Sample notifications data
+            const notifications = [
+                {
+                    id: 1,
+                    title: 'Loan Payment Due',
+                    message: 'Your housing loan payment of ₱2,500 is due on May 15, 2023',
+                    type: 'warning',
+                    is_read: false,
+                    created_date: '2 hours ago'
+                },
+                {
+                    id: 2,
+                    title: 'Savings Deposit Successful',
+                    message: 'Your monthly savings deposit of ₱2,000 has been processed',
+                    type: 'success',
+                    is_read: true,
+                    created_date: '1 day ago'
+                },
+                {
+                    id: 3,
+                    title: 'Share Dividend',
+                    message: 'A dividend of ₱500 has been credited to your account',
+                    type: 'info',
+                    is_read: false,
+                    created_date: '3 days ago'
+                }
+            ];
+            
+            updateNotificationsUI(notifications);
+        }
+
+        function updateNotificationsUI(notifications) {
+            const notificationList = document.getElementById('notificationList');
+            const notificationBadge = document.getElementById('notificationBadge');
+            
+            notificationList.innerHTML = '';
+            
+            const unreadCount = notifications.filter(n => !n.is_read).length;
+            
+            if (unreadCount > 0) {
+                notificationBadge.textContent = unreadCount;
+                notificationBadge.classList.remove('hidden');
+            } else {
+                notificationBadge.classList.add('hidden');
+            }
+            
+            if (notifications.length === 0) {
+                notificationList.innerHTML = '<div class="notification-item"><div class="notification-content"><div class="notification-title">No notifications</div></div></div>';
+                return;
+            }
+            
+            notifications.forEach(notification => {
+                const notificationItem = document.createElement('div');
+                notificationItem.className = `notification-item ${!notification.is_read ? 'unread' : ''}`;
+                notificationItem.dataset.id = notification.id;
+                
+                const iconClass = getNotificationIcon(notification.type);
+                
+                notificationItem.innerHTML = `
+                    <div class="notification-icon">
+                        <i class="${iconClass}"></i>
+                    </div>
+                    <div class="notification-content">
+                        <div class="notification-title">${notification.title}</div>
+                        <div class="notification-message">${notification.message}</div>
+                        <div class="notification-time">${notification.created_date}</div>
+                    </div>
+                `;
+                
+                notificationItem.addEventListener('click', () => markNotificationAsRead(notification.id));
+                notificationList.appendChild(notificationItem);
+            });
+        }
+
+        // Load messages dynamically
+        function loadMessages() {
+            // Sample messages data
+            const messages = [
+                {
+                    id: 1,
+                    sender: 'Loan Department',
+                    preview: 'Your loan application has been approved...',
+                    is_read: false,
+                    created_date: '1 hour ago'
+                },
+                {
+                    id: 2,
+                    sender: 'Savings Team',
+                    preview: 'Important update about your savings account...',
+                    is_read: false,
+                    created_date: '3 hours ago'
+                },
+                {
+                    id: 3,
+                    sender: 'Admin',
+                    preview: 'Welcome to HIAns CLMS! We are glad to have you...',
+                    is_read: true,
+                    created_date: '2 days ago'
+                }
+            ];
+            
+            updateMessagesUI(messages);
+        }
+
+        function updateMessagesUI(messages) {
+            const messageList = document.getElementById('messageList');
+            const messageBadge = document.getElementById('messageBadge');
+            
+            messageList.innerHTML = '';
+            
+            const unreadCount = messages.filter(m => !m.is_read).length;
+            
+            if (unreadCount > 0) {
+                messageBadge.textContent = unreadCount;
+                messageBadge.classList.remove('hidden');
+            } else {
+                messageBadge.classList.add('hidden');
+            }
+            
+            if (messages.length === 0) {
+                messageList.innerHTML = '<div class="message-item"><div class="message-content"><div class="message-sender">No messages</div></div></div>';
+                return;
+            }
+            
+            messages.forEach(message => {
+                const messageItem = document.createElement('div');
+                messageItem.className = `message-item ${!message.is_read ? 'unread' : ''}`;
+                messageItem.dataset.id = message.id;
+                
+                const senderInitials = message.sender.split(' ').map(name => name[0]).join('').toUpperCase();
+                
+                messageItem.innerHTML = `
+                    <div class="message-avatar">
+                        ${senderInitials}
+                    </div>
+                    <div class="message-content">
+                        <div class="message-sender">${message.sender}</div>
+                        <div class="message-preview">${message.preview}</div>
+                        <div class="message-time">${message.created_date}</div>
+                    </div>
+                `;
+                
+                messageItem.addEventListener('click', () => markMessageAsRead(message.id));
+                messageList.appendChild(messageItem);
+            });
+        }
+
+        function getNotificationIcon(notificationType) {
+            const icons = {
+                'info': 'fas fa-info-circle',
+                'warning': 'fas fa-exclamation-triangle',
+                'success': 'fas fa-check-circle',
+                'error': 'fas fa-times-circle'
+            };
+            return icons[notificationType] || 'fas fa-bell';
+        }
+
+        function markNotificationAsRead(notificationId) {
+            // In a real application, this would make an API call
+            console.log(`Marking notification ${notificationId} as read`);
+            loadNotifications(); // Reload to update UI
+        }
+
+        function markMessageAsRead(messageId) {
+            // In a real application, this would make an API call
+            console.log(`Marking message ${messageId} as read`);
+            loadMessages(); // Reload to update UI
+        }
+
+        function markAllNotificationsAsRead() {
+            // In a real application, this would make an API call
+            console.log('Marking all notifications as read');
+            loadNotifications(); // Reload to update UI
+        }
+
+        function markAllMessagesAsRead() {
+            // In a real application, this would make an API call
+            console.log('Marking all messages as read');
+            loadMessages(); // Reload to update UI
+        }
+
+        // Toggle dark mode
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            dashboardContainer.classList.toggle('dark-mode', darkMode);
+            darkModeToggle.querySelector('i').className = darkMode ? 'fas fa-sun' : 'fas fa-moon';
+            localStorage.setItem('darkMode', darkMode);
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Menu toggle
+            menuToggle.addEventListener('click', () => {
+                // This would toggle the sidebar in the full application
+                console.log('Menu toggle clicked');
+            });
+
+            // Dark mode toggle
+            darkModeToggle.addEventListener('click', toggleDarkMode);
+
+            // Notification toggle
+            document.getElementById('notificationsToggle').addEventListener('click', (e) => {
+                e.stopPropagation();
+                notificationDropdown.classList.toggle('hidden');
+                messageDropdown.classList.add('hidden');
+                profileDropdown.classList.add('hidden');
+            });
+
+            // Messages toggle
+            document.getElementById('messagesToggle').addEventListener('click', (e) => {
+                e.stopPropagation();
+                messageDropdown.classList.toggle('hidden');
+                notificationDropdown.classList.add('hidden');
+                profileDropdown.classList.add('hidden');
+            });
+
+            // Mark all as read (notifications)
+            document.getElementById('markAllRead').addEventListener('click', (e) => {
+                e.stopPropagation();
+                markAllNotificationsAsRead();
+            });
+
+            // Mark all as read (messages)
+            document.getElementById('markAllMessagesRead').addEventListener('click', (e) => {
+                e.stopPropagation();
+                markAllMessagesAsRead();
+            });
+
+            // Profile toggle
+            document.getElementById('userAvatarNavbar').addEventListener('click', (e) => {
+                e.stopPropagation();
+                profileDropdown.classList.toggle('hidden');
+                notificationDropdown.classList.add('hidden');
+                messageDropdown.classList.add('hidden');
+            });
+
+            // Profile settings
+            document.getElementById('profileSettings').addEventListener('click', () => {
+                // Redirect to profile settings page
+                console.log('Redirecting to profile settings');
+                profileDropdown.classList.add('hidden');
+            });
+
+            // Logout
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                // Redirect to logout
+                console.log('Logging out...');
+            });
+
+            // Close dropdowns when clicking outside
+            document.addEventListener('click', () => {
+                notificationDropdown.classList.add('hidden');
+                messageDropdown.classList.add('hidden');
+                profileDropdown.classList.add('hidden');
+            });
+
+            // Prevent dropdowns from closing when clicking inside them
+            [notificationDropdown, messageDropdown, profileDropdown].forEach(dropdown => {
+                dropdown.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                });
+            });
+
+            // Refresh notifications and messages every 30 seconds
+            setInterval(loadNotifications, 30000);
+            setInterval(loadMessages, 30000);
+        }
+
+        // Load saved dark mode preference
+        function loadDarkModePreference() {
+            const savedDarkMode = localStorage.getItem('darkMode');
+            if (savedDarkMode === 'true') {
+                darkMode = true;
+                dashboardContainer.classList.add('dark-mode');
+                darkModeToggle.querySelector('i').className = 'fas fa-sun';
+            }
+        }
+
+        // Initialize when DOM is loaded
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDarkModePreference();
+            initNavbar();
+        });
+    </script>
+</body>
+</html>
